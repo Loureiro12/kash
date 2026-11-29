@@ -1,7 +1,7 @@
 # Kash — visão geral do produto e do projeto
 
 > Documento de referência: o que o Kash é, tudo o que ele faz (app, web e backend), como está construído, como é publicado e o que está pendente.
-> Atualizado em 26/11/2026: **1.2.0** aprovada na App Store; **1.3.0** em preparação.
+> Atualizado em 29/11/2026: **1.3.0** aprovada na App Store (build 17); **1.4.0** em preparação.
 > Detalhes que mudam com frequência ficam nos documentos de origem: [`README.md`](../README.md) (arquitetura e comandos), [`apps/mobile/CHANGELOG.md`](../apps/mobile/CHANGELOG.md) (versões), [`docs/release.md`](release.md) (publicação) e [`apps/web/README.md`](../apps/web/README.md) (site e Kash web).
 
 ## Sumário
@@ -78,11 +78,11 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
   - **Data:** um calendário do mês, com os atalhos Hoje, Ontem e Anteontem (não aceita datas futuras).
   - **Troca de tipo:** Gasto · Entrada · Transferência, nos dois sentidos, levando o valor, a descrição e a data.
   - **Sugestão pela descrição:** uma descrição já usada sugere a categoria e a origem daquela vez, sem passar por cima da escolha manual.
-  - **Categoria nova** *(1.3.0)*: chip "+ Nova" no fim das categorias cria ali mesmo (nome e cor) e já seleciona.
-  - **Tag** *(1.3.0)*: "+ Tag" escolhe uma tag recente ou cria outra ("Viagem Floripa"); no modo viagem a tag já vem marcada. Não vale para compra parcelada nem pagamento de fatura.
-- **Comprovante anexado** *(1.3.0)*: num lançamento salvo, "Anexar comprovante" (câmera/galeria, até 2000 px, JPEG 80%). Fica no Supabase Storage, bucket privado `receipts`, em `<user_id>/<tx_id>/<arquivo>.jpg` (RLS pela 1ª pasta); `transactions.attachment_path` guarda o caminho. Miniatura e tela cheia por link temporário (10 min), trocar e remover. "Zerar dados" (`removeAllAttachments`) e "Excluir conta" (`delete-account`) apagam os arquivos.
-- **Dividir com amigos** *(1.3.0)*: num gasto salvo, abre "Alguém me deve" com a descrição e a parte de cada um (total ÷ pessoas).
-- **"Lançar no Kash" pela Siri** *(1.3.0)*: App Intent com texto (a Siri pergunta "O que você quer lançar?"). O app abre o sheet de confirmação (`QuickEntrySheet`): o assistente interpreta e propõe; Lançar / Editar / Descartar. Também `com.andreloureiro.kash://lancar?texto=…`.
+  - **Categoria nova** *(1.4.0)*: chip "+ Nova" no fim das categorias cria ali mesmo (nome e cor) e já seleciona.
+  - **Tag** *(1.4.0)*: "+ Tag" escolhe uma tag recente ou cria outra ("Viagem Floripa"); no modo viagem a tag já vem marcada. Não vale para compra parcelada nem pagamento de fatura.
+- **Comprovante anexado** *(1.4.0)*: num lançamento salvo, "Anexar comprovante" (câmera/galeria, até 2000 px, JPEG 80%). Fica no Supabase Storage, bucket privado `receipts`, em `<user_id>/<tx_id>/<arquivo>.jpg` (RLS pela 1ª pasta); `transactions.attachment_path` guarda o caminho. Miniatura e tela cheia por link temporário (10 min), trocar e remover. "Zerar dados" (`removeAllAttachments`) e "Excluir conta" (`delete-account`) apagam os arquivos.
+- **Dividir com amigos** *(1.4.0)*: num gasto salvo, abre "Alguém me deve" com a descrição e a parte de cada um (total ÷ pessoas).
+- **"Lançar no Kash" pela Siri** *(1.4.0)*: App Intent com texto (a Siri pergunta "O que você quer lançar?"). O app abre o sheet de confirmação (`QuickEntrySheet`): o assistente interpreta e propõe; Lançar / Editar / Descartar. Também `com.andreloureiro.kash://lancar?texto=…`.
 - **Compra parcelada** no cartão, de 1 a 24x, com "Valor digitado: Total ou Parcela".
 - **Compra parcelada antiga**: informe o mês da 1ª parcela (até 23 meses atrás); o app calcula quais já foram pagas e lança só a do mês. Compra já quitada não pode ser salva.
 - **Transferência entre contas** (Contas › Transferir, ou "Transferência" no lançamento): não conta como gasto nem entrada; aparece numa linha só ("Corrente → Poupança") e tem filtro próprio.
@@ -103,7 +103,7 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
 - Conta corrente, poupança, carteira e investimento, com **saldo calculado** (saldo inicial + lançamentos) e cor personalizada.
 - **Transferir** entre contas.
 - **Importar extrato** (ver 3.10).
-- **A receber — "Quem me deve"** *(1.3.0)*: empréstimos ("Emprestei") e contas divididas ("Dividi uma conta"), com total a receber, atrasados, lembrete às 10h do dia de cobrar (preferência "Lembrete de contas"), **Cobrar** (mensagem pronta pelo compartilhar do sistema) e **Recebi** (lança a entrada numa conta, via RPC `settle_debt`, ou só marca; "Desfazer" usa `unsettle_debt`). Tabela `debts` (migração `20261024000000_debts`).
+- **A receber — "Quem me deve"** *(1.4.0)*: empréstimos ("Emprestei") e contas divididas ("Dividi uma conta"), com total a receber, atrasados, lembrete às 10h do dia de cobrar (preferência "Lembrete de contas"), **Cobrar** (mensagem pronta pelo compartilhar do sistema) e **Recebi** (lança a entrada numa conta, via RPC `settle_debt`, ou só marca; "Desfazer" usa `unsettle_debt`). Tabela `debts` (migração `20261024000000_debts`).
 
 ### 3.6 Contas fixas
 
@@ -161,9 +161,9 @@ Acesso: Cartões › Importar fatura, Contas › Importar extrato, ou o link no 
 - Pede **autorização na primeira vez**; a conversa fica **só no aparelho** ("Nova conversa" apaga). **40 perguntas por dia**.
 - Detalhes técnicos na seção 6.
 
-### 3.12 Widgets e atalhos *(1.2.0; números e Android na 1.3.0)*
+### 3.12 Widgets e atalhos *(1.2.0; números e Android na 1.4.0)*
 
-- **"Gastos do Kash"** *(1.3.0)*: gasto de hoje, quanto sobra no limite do mês (ou "Passou do limite"), barra do limite e atalhos Lançar gasto / Perguntar.
+- **"Gastos do Kash"** *(1.4.0)*: gasto de hoje, quanto sobra no limite do mês (ou "Passou do limite"), barra do limite e atalhos Lançar gasto / Perguntar.
   - **iPhone:** pequeno, médio e retangular da tela bloqueada. O app grava os números já formatados no App Group `group.com.andreloureiro.kash` (`ExtensionStorage`, chave `summary`) e pede `reloadWidget`; o widget lê o `UserDefaults` do grupo e marca "abra o app" quando os números são de outro dia. Valores com `privacySensitive` (ocultos na tela bloqueada travada) e "••••" com "ocultar valores".
   - **Android:** `react-native-android-widget` (widget `KashSummary`, 3×2, redimensionável, atualiza a cada 30 min). O app grava no AsyncStorage e pede o redesenho; a tarefa em segundo plano (`index.ts` › `registerWidgetTaskHandler`) desenha com os dados guardados. Cálculo em `widgetSummary` (`@kash/domain`).
 
@@ -173,19 +173,19 @@ Acesso: Cartões › Importar fatura, Contas › Importar extrato, ou o link no 
 - O widget **não mostra valores**; só abre o app (`com.andreloureiro.kash://assistant` e `…://lancar?tipo=gasto`). iOS 17+.
 - Ação **"Perguntar ao Kash"** em Atalhos, Siri, Spotlight, botão de Ação e Toque Atrás.
 
-### 3.12.1 Retrospectiva do mês *(1.3.0)*
+### 3.12.1 Retrospectiva do mês *(1.4.0)*
 
 - "Seu outubro": entrou, saiu, sobrou (e % da entrada), 3 maiores categorias, maior gasto, dias sem gastar, limite e comparação com o mês anterior (`monthRecap`).
 - **Compartilhar** como imagem (`react-native-view-shot` + folha do sistema), com "Esconder valores" (só porcentagens). Card de fundo escuro fixo, igual nos dois temas.
 - Entradas: card no Início nos dias 1–7, notificação no dia 1º às 10h (`monthRecapReminder`) e botão no Relatório ao ver um mês fechado. Navega entre meses.
 
-### 3.12.2 Tags e modo viagem *(1.3.0)*
+### 3.12.2 Tags e modo viagem *(1.4.0)*
 
 - Tag livre por lançamento (`transactions.tag`, até 30 caracteres); a lista junta caixa/acento diferentes (`tagTotals`).
 - Tela **Tags** (Relatório › "Tags e modo viagem"): modo viagem e as tags com o total. Detalhe da tag: total, dias, por dia, entradas, por categoria e lançamentos (`tagSummary`).
 - **Modo viagem**: `profiles.travel_tag` e `travel_until` (último dia, inclusive; vale em todos os aparelhos). Lançamento novo já vem com a tag; faixa no Início com o gasto até agora. Migração `20261023000000_tags_travel`.
 
-### 3.12.3 Conta compartilhada do casal *(1.3.0)*
+### 3.12.3 Conta compartilhada do casal *(1.4.0)*
 
 - **Espaço** (`households`) de até 2 pessoas, por convite: código de 8 letras, válido por 7 dias (`create_household_invite` / `accept_household_invite`), ou o link `com.andreloureiro.kash://convite?codigo=…`. Tela em Perfil › Conta compartilhada.
 - **O que é do casal:** cada conta, cartão, conta fixa ou meta tem `household_id`; lançamentos, parcelados e faturas herdam da conta/cartão (triggers `tx_inherit_household` e outras), e conta fixa cobrada em conta/cartão do casal já é do casal. Compartilhar algo existente leva os lançamentos junto (`cascade_source_household`).
@@ -365,7 +365,8 @@ Antes de concluir qualquer mudança: `pnpm typecheck && pnpm lint && pnpm test` 
 - **1.0.1:** Face ID e previsão com seleção de mês.
 - **1.1.0** (iOS build 12, Android versionCode 5): primeiros passos guiados, transferências, tempo real, lembrete por e-mail, relatório com meses reais, importação de fatura e extrato, limite dividido, gastos por categoria, login Apple/Google, Firebase, Zerar dados (Android), Toque Atrás.
 - **1.2.0** (iOS build 14, aprovada na App Store): relatório por dia/semana/mês, atalhos no Início, esqueleto de carregamento, Assistente Kash com lançamento assistido, widget e "Perguntar ao Kash", Zerar dados no iPhone.
-- **1.3.0 (em preparação, sai junto nas duas lojas):** lançamento mais rápido (teclado do celular, calendário, categoria sugerida, troca de tipo na transferência), foto do comprovante, alertas de gastos e resumo da semana, assinaturas detectadas, app em português no iPhone.
+- **1.3.0** (iOS build 17, aprovada na App Store): lançamento mais rápido (teclado do celular, calendário, categoria sugerida, troca de tipo na transferência), foto do comprovante, alertas de gastos e resumo da semana, assinaturas detectadas, app em português no iPhone.
+- **1.4.0 (em preparação, sai junto nas duas lojas):** conta compartilhada do casal, retrospectiva do mês, "Lançar no Kash" pela Siri, tags e modo viagem, quem me deve, widget com números (iPhone e Android), comprovante anexado, categoria nova no lançamento e o teclado do Android.
 
 **Como publicar** (passo a passo em [`docs/release.md`](release.md)):
 1. **Backend primeiro:** `pnpm deploy:backend` (migrações, Edge Functions e config de auth).
@@ -376,7 +377,7 @@ Antes de concluir qualquer mudança: `pnpm typecheck && pnpm lint && pnpm test` 
 
 **Regras:**
 - Mudou algo nativo (dependência, plugin, Swift, versão)? **Build novo.** Só JavaScript? `eas update --branch production`.
-- `runtimeVersion` = versão do app: um update nunca cai num binário incompatível. Com o `app.json` em 1.3.0, nenhum update alcança quem está na 1.2.0.
+- `runtimeVersion` = versão do app: um update nunca cai num binário incompatível. Com o `app.json` em 1.4.0, nenhum update alcança quem está na 1.3.0.
 - As melhorias acumulam em "Próxima versão" e vão juntas para as lojas.
 - Depois que a Apple aprova uma versão, ela não aceita mais builds com o mesmo número ("Invalid Pre-Release Train"): suba a versão no `app.json` antes do próximo build.
 
@@ -399,7 +400,7 @@ Esquemas de link do app: `kash://` e `com.andreloureiro.kash://` (ex.: `://assis
 
 ## 13. Pendências e riscos conhecidos
 
-**Antes de lançar a 1.3.0**
+**Antes de lançar a 1.4.0**
 - **Backend:** migrações `20261023000000_tags_travel`, `20261024000000_debts`, `20261025000000_attachments` e a função `delete-account` em produção antes do app.
 - **App Group do widget:** o primeiro build iOS com ele pode pedir o `eas build` interativo.
 - **Android:** conferir no aparelho o widget e o teclado nos sheets (o teste foi no emulador).

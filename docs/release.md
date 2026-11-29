@@ -67,9 +67,9 @@ Checklist de uma vez só, na ordem. Só produção (sem staging). Tudo que preci
    - Foto do comprovante: a mesma função recebe `image` (base64, até 2 MB) junto com a última mensagem. Nada novo para configurar no servidor; no app, as permissões de câmera e fotos vêm do plugin `expo-image-picker` (build novo). Declarar **Fotos** na Privacidade do app (Apple) e na Segurança dos dados (Google): textos em `docs/loja-1.3.0.md`.
    - Privacidade: o app pede autorização na primeira vez; o resumo enviado não leva e-mail, celular, sobrenome nem número de cartão, e a conversa fica só no aparelho. A política (app e site) já cita o assistente.
 
-9.4 **Conta compartilhada (1.3.0)** — migração `20261026000000_households` (troca as políticas de acesso de contas, cartões, parcelados, faturas, lançamentos, contas fixas e metas; testes em `supabase/tests/022_households.sql` e `packages/supabase-client/tests/household.test.ts`). Os avisos saem do próprio banco (`notify_household_tx` → `pg_net` → `https://exp.host/--/api/v2/push/send`), sem Edge Function nova. Para chegarem, o EAS precisa das credenciais de push: **iOS** `eas credentials -p ios` › Push Notifications (chave APNs, o EAS pode criar); **Android** chave JSON de conta de serviço do Firebase do Kash (Configurações do projeto › Contas de serviço) em `eas credentials -p android` › FCM V1. Teste com dois aparelhos reais: o simulador iOS não recebe push remoto.
+9.4 **Conta compartilhada (1.4.0)** — migração `20261026000000_households` (troca as políticas de acesso de contas, cartões, parcelados, faturas, lançamentos, contas fixas e metas; testes em `supabase/tests/022_households.sql` e `packages/supabase-client/tests/household.test.ts`). Os avisos saem do próprio banco (`notify_household_tx` → `pg_net` → `https://exp.host/--/api/v2/push/send`), sem Edge Function nova. Para chegarem, o EAS precisa das credenciais de push: **iOS** `eas credentials -p ios` › Push Notifications (chave APNs, o EAS pode criar); **Android** chave JSON de conta de serviço do Firebase do Kash (Configurações do projeto › Contas de serviço) em `eas credentials -p android` › FCM V1. Teste com dois aparelhos reais: o simulador iOS não recebe push remoto.
 
-9.3 **1.3.0** — backend antes do app: `supabase db push` (migrações `20261023000000_tags_travel`, `20261024000000_debts`, `20261025000000_attachments`, que cria o bucket privado `receipts`) e `supabase functions deploy delete-account` (passa a apagar os comprovantes). O widget com números usa o App Group `group.com.andreloureiro.kash` (no app e na extensão): se o `eas build` não conseguir registrar o grupo sozinho, rode uma vez no terminal (interativo) e aceite atualizar as capacidades. O Android ganha o widget `KashSummary` (`react-native-android-widget`) e a entrada do app passa a ser `apps/mobile/index.ts`.
+9.3 **1.4.0** — backend antes do app (já em produção desde 28/11): `supabase db push` (migrações `20261023000000_tags_travel`, `20261024000000_debts`, `20261025000000_attachments`, que cria o bucket privado `receipts`) e `supabase functions deploy delete-account` (passa a apagar os comprovantes). O widget com números usa o App Group `group.com.andreloureiro.kash` (no app e na extensão): se o `eas build` não conseguir registrar o grupo sozinho, rode uma vez no terminal (interativo) e aceite atualizar as capacidades. O Android ganha o widget `KashSummary` (`react-native-android-widget`) e a entrada do app passa a ser `apps/mobile/index.ts`.
 
 9.2 **Widget do iPhone** (`apps/mobile/targets/widget`, gerado no prebuild pelo `@bacons/apple-targets`): extensão `com.andreloureiro.kash.widget`. No **primeiro** build depois dele, rode `eas build -p ios --profile production` no terminal (interativo) e aceite criar o App ID e o perfil da extensão com o seu Apple ID; depois os builds seguem normais. O widget só abre links do app (`com.andreloureiro.kash://assistant` e `…://lancar?tipo=gasto`), sem dados.
 
@@ -157,7 +157,7 @@ Compilado e validado localmente no emulador Pixel 7 (debug, dev client): ícone 
 
 O Face ID adicionou um módulo nativo (`expo-local-authentication`). A versão subiu para **1.0.1**, o que muda a `runtimeVersion`: updates OTA publicados a partir daqui só chegam a binários 1.0.1. Para entregar, gere e envie um build novo (`eas build -p ios --profile production` e `eas submit -p ios --latest`); quem está no 1.0.0 continua recebendo só updates do 1.0.0.
 
-## 5.2 Próxima versão (hoje 1.3.0; a 1.2.0 foi aprovada na App Store, iOS build 14)
+## 5.2 Próxima versão (hoje 1.4.0; a 1.3.0 foi aprovada na App Store, iOS build 17)
 
 As mudanças do app vão se acumulando em `apps/mobile/CHANGELOG.md` › "Próxima versão". A versão em `app.json` já está em **1.1.0**, então nenhum `eas update` alcança quem está no 1.0.1 por engano. **Não publique updates até o build 1.1.0 estar nas lojas.**
 
@@ -167,7 +167,7 @@ Quando decidir lançar:
    - 1.2.0: a migração `20261022000000_bill_from_recurring` (função `link_bill_payment` e coluna `bills.paid_tx_linked`) precisa estar em produção **antes** do app, senão "Virar conta fixa" de uma assinatura já cobrada no mês falha ao sincronizar. Também publique a Edge Function `assistant` (foto do comprovante).
 2. Builds: `cd apps/mobile && eas build -p all --profile production` (build number / version code sobem sozinhos).
 3. Envio: `eas submit -p ios --latest` e `eas submit -p android --latest` (Android na faixa de teste interno primeiro).
-4. Nas lojas, cole os textos de `docs/loja-1.3.0.md` (novidades, descrição, palavras-chave, notas da revisão e privacidade).
+4. Nas lojas, cole os textos de `docs/loja-1.4.0.md` (novidades, descrição, palavras-chave, notas da revisão e privacidade).
 5. Depois de publicado: renomeie a seção do CHANGELOG para "1.1.0" e abra uma nova "Próxima versão". Correções só de JS para o 1.1.0 voltam a poder ir por `eas update --branch production --environment production`.
 
 ## 6. Fluxo do dia a dia
