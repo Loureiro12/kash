@@ -18,12 +18,14 @@ const TABS: TabDef[] = [
   { key: 'home', label: 'Início', icon: 'home', href: '/', match: (p) => p === '/' || p === '/index' },
   { key: 'cards', label: 'Cartões', icon: 'card', href: '/cards', match: (p) => p.startsWith('/cards') },
   { key: 'accounts', label: 'Contas', icon: 'wallet', href: '/accounts', match: (p) => p.startsWith('/accounts') },
-  { key: 'goals', label: 'Metas', icon: 'target', href: '/goals', match: (p) => p.startsWith('/goals') },
+  // perfil: a inicial da pessoa no lugar do ícone (ativa também nas páginas internas do perfil)
+  { key: 'profile', label: 'Perfil', icon: 'home', href: '/profile', match: (p) => p === '/profile' || p.startsWith('/profile/') },
 ];
 
 /**
  * Tab bar flutuante (pílula 66px, 20px das laterais, 32px do fundo) com 4 abas
- * e botão central + (54px). Em páginas internas nenhuma aba fica ativa.
+ * (Início, Cartões | + | Contas, Perfil) e botão central + (54px). Em páginas internas nenhuma
+ * aba fica ativa; nas do perfil, o Perfil fica.
  */
 export function FloatingTabBar() {
   const { colors } = useTheme();
@@ -95,6 +97,7 @@ export function FloatingTabBar() {
 function TabButton({ tab, active, onPress }: { tab: TabDef; active: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const color = active ? colors.accentText : colors.muted;
+  const initial = useKashStore((s) => (s.user.name.trim()[0] ?? 'K').toUpperCase());
   return (
     <Pressable
       onPress={onPress}
@@ -105,7 +108,18 @@ function TabButton({ tab, active, onPress }: { tab: TabDef; active: boolean; onP
       accessibilityState={{ selected: active }}
       style={{ flex: 1, height: 52, alignItems: 'center', justifyContent: 'center', gap: 4 }}
     >
-      <Icon name={tab.icon} size={22} color={color} />
+      {tab.key === 'profile' ? (
+        <View
+          style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.accentText : colors.surface2, borderWidth: active ? 0 : 1.5, borderColor: colors.muted }}
+          testID="tab-profile-avatar"
+        >
+          <Text variant="microBold" color={active ? colors.bg : colors.muted}>
+            {initial}
+          </Text>
+        </View>
+      ) : (
+        <Icon name={tab.icon} size={22} color={color} />
+      )}
       <Text variant="tab" color={color}>
         {tab.label}
       </Text>

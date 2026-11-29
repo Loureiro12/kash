@@ -49,7 +49,7 @@ Mesma conta e mesmos dados no app e na web, com sincronização em tempo real.
 
 ## 3. Funcionalidades do app
 
-Navegação: barra de abas flutuante com **Início, Cartões, botão central "+" (lançar), Contas e Metas**; Perfil e páginas internas abrem por cima.
+Navegação: barra de abas flutuante com **Início, Cartões, botão central "+" (lançar), Contas e Perfil** (com a inicial da pessoa) *(1.4.0)*. **Metas** abre pelo atalho "Metas" do Início e pelo card do Perfil. O Perfil é organizado por assunto: quem sou (toque edita os dados), atalhos grandes para Metas e Conta do casal, Meu dinheiro (limite, categorias, tags, importar, exportar), Avisos, App e segurança, Ajuda e, por último, a Zona de cuidado (zerar e excluir). As páginas internas abrem por cima, com botão de voltar.
 
 ### 3.1 Conta, acesso e primeiro uso
 

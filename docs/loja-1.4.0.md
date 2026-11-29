@@ -20,6 +20,7 @@ Novidades desta versão:
 • Quem me deve: anote empréstimos e contas divididas, receba o lembrete no dia e cobre com uma mensagem pronta.
 • Widget com números: quanto saiu hoje e quanto sobra no mês, na tela inicial e na tela bloqueada.
 • Crie uma categoria nova sem sair do lançamento.
+• Perfil na barra de baixo, reorganizado para achar tudo mais rápido.
 • Correções e melhorias.
 ```
 
@@ -143,7 +144,7 @@ No Android não há widget nem Siri, e o "Zerar meus dados" já saiu na 1.1.0: a
 • Retrospectiva do mês, para ver e compartilhar.
 • Guarde o comprovante no lançamento.
 • Tags e modo viagem; quem me deve, com lembrete de cobrar.
-• Categoria nova sem sair do lançamento.
+• Categoria nova sem sair do lançamento; Perfil na barra.
 • O teclado não cobre mais os campos.
 ```
 

@@ -8,6 +8,12 @@ name: Perfil — dados pessoais, segurança, limite, moeda e ajuda
     id: "profile-screen"
 
 # Lembrete de contas: desliga e religa (religar pede a permissão de notificações)
+# Perfil organizado por assunto: os avisos ficam abaixo de "Meu dinheiro"
+- scrollUntilVisible:
+    element:
+      id: "profile-reminder-switch"
+    direction: DOWN
+    centerElement: true
 - assertVisible:
     id: "profile-reminder-switch"
     checked: true
@@ -46,6 +52,11 @@ name: Perfil — dados pessoais, segurança, limite, moeda e ajuda
     checked: false
 
 # Dados pessoais via "Editar"
+- scrollUntilVisible:
+    element:
+      id: "profile-edit"
+    direction: UP
+    centerElement: true
 - tapOn:
     id: "profile-edit"
 - assertVisible:
@@ -58,9 +69,15 @@ name: Perfil — dados pessoais, segurança, limite, moeda e ajuda
 - tapOn:
     id: "personal-save"
 - assertVisible: "Dados atualizados"
-- assertVisible: "Lara Souza"
+# o card de identidade é um botão: o iOS expõe o nome pela descrição de acessibilidade
+- assertVisible: "Lara Souza, .*"
 
 # Limite mensal: 1.800 → 2.000 reflete na Início
+- scrollUntilVisible:
+    element:
+      id: "profile-budget"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "profile-budget"
 - assertVisible:
@@ -99,6 +116,11 @@ name: Perfil — dados pessoais, segurança, limite, moeda e ajuda
     id: "budget-back"
 
 # Segurança: biometria e alterar senha com validação
+- scrollUntilVisible:
+    element:
+      id: "profile-security"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "profile-security"
 - assertVisible:
@@ -169,7 +191,8 @@ name: Perfil — dados pessoais, segurança, limite, moeda e ajuda
 - scrollUntilVisible:
     element:
       id: "profile-export"
-    direction: DOWN
+    # fica em "Meu dinheiro", no alto do Perfil
+    direction: UP
     centerElement: true
 - tapOn:
     id: "profile-export"

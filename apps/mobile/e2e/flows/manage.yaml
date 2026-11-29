@@ -95,7 +95,9 @@ name: Gerenciar — editar e excluir conta, cartão, conta fixa e meta; estados 
 
 # Meta: segurar edita; renomear; excluir
 - tapOn:
-    id: "tab-goals"
+    id: "tab-profile"
+- tapOn:
+    id: "profile-goals"
 - longPressOn:
     id: "goal-9f000000-0000-4000-8000-000000000002"
 - assertVisible: "Editar meta"

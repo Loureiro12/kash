@@ -1,6 +1,7 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
-import { Button, Card, DashedButton, EmptyState, Icon, Pressable, ProgressRing, Screen, Text, staticColors, useTheme } from '@/design-system';
+import { Button, Card, DashedButton, EmptyState, Icon, IconButton, Pressable, ProgressRing, Screen, Text, staticColors, useTheme } from '@/design-system';
 import { DataGate } from '../navigation/DataGate';
 import { formatBRL } from '@kash/domain';
 import { useGoalsOverview, useKashStore, useMoney } from '@/store';
@@ -10,6 +11,7 @@ const CONTRIBUTION = 50;
 /** Tela 6 — Metas. */
 export function GoalsScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const money = useMoney();
   const { goals, totalSaved, tip } = useGoalsOverview();
   const contribute = useKashStore((s) => s.contributeToGoal);
@@ -23,9 +25,12 @@ export function GoalsScreen() {
     showToast(`${formatBRL(CONTRIBUTION)} guardados em “${name}”`);
   };
 
+  // Metas saiu da barra (abre pelo Início e pelo Perfil): cabeçalho com voltar
   const header = (
-    <View>
-      <Text variant="screenTitle">Metas</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+      <IconButton icon="arrow-left" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))} accessibilityLabel="Voltar" testID="goals-back" />
+      <View style={{ flex: 1 }}>
+      <Text variant="pageTitle">Metas</Text>
       <Text variant="body" color="muted" style={{ marginTop: 4 }}>
         Você já guardou{' '}
         <Text variant="bodyBold" color="accentText" testID="goals-total">
@@ -33,6 +38,7 @@ export function GoalsScreen() {
         </Text>{' '}
         no total.
       </Text>
+      </View>
     </View>
   );
 

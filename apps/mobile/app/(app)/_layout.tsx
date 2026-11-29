@@ -36,7 +36,7 @@ export default function AppLayout() {
         <Stack.Screen name="transactions" />
         <Stack.Screen name="import" />
         <Stack.Screen name="forecast" />
-        <Stack.Screen name="profile/index" />
+        <Stack.Screen name="goals" />
         <Stack.Screen name="profile/personal" />
         <Stack.Screen name="profile/security" />
         <Stack.Screen name="profile/budget" />

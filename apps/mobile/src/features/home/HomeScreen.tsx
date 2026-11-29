@@ -191,7 +191,7 @@ export function HomeScreen() {
         <QuickAction label="Contas fixas" onPress={goToBills} testID="action-bills">
           <Icon name="calendar" size={15} color={colors.text} />
         </QuickAction>
-        <QuickAction label="Guardar" onPress={() => router.navigate('/goals')} testID="action-goals">
+        <QuickAction label="Metas" onPress={() => router.push('/goals')} testID="action-goals">
           <Icon name="target" size={15} color={colors.text} />
         </QuickAction>
       </View>

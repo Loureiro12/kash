@@ -2,8 +2,11 @@ appId: ${APP_ID}
 name: Metas — guardar R$ 50
 ---
 - runFlow: ../subflows/login.yaml
+# Metas saiu da barra: abre pelo atalho do Perfil (também há o "Metas" no Início)
 - tapOn:
-    id: "tab-goals"
+    id: "tab-profile"
+- tapOn:
+    id: "profile-goals"
 - assertVisible:
     id: "goals-screen"
 - assertVisible: '.*R\$ 3\.960,00.*'

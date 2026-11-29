@@ -67,7 +67,8 @@ tags: [smoke]
     id: "home-avatar"
 - assertVisible:
     id: "profile-screen"
+# Perfil agora é aba: volta pelo Início
 - tapOn:
-    id: "profile-back"
+    id: "tab-home"
 - assertVisible:
     id: "home-screen"

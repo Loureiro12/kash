@@ -10,7 +10,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Início' }} />
       <Tabs.Screen name="cards" options={{ title: 'Cartões' }} />
       <Tabs.Screen name="accounts" options={{ title: 'Contas' }} />
-      <Tabs.Screen name="goals" options={{ title: 'Metas' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Perfil' }} />
     </Tabs>
   );
 }

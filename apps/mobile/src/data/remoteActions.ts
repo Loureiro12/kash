@@ -4,9 +4,10 @@
  * que envia a mudança ao servidor via @kash/supabase-client e refaz o snapshot (ver `persist`).
  * Manter o mapeamento fora do store deixa a lógica local testável sem rede e a remota testável com mocks.
  */
-import { canEditItem, ACCOUNT_KINDS, type AccountKind, type Category, type SourceType } from '@kash/domain';
+import { toISODate, canEditItem, ACCOUNT_KINDS, type AccountKind, type Category, type SourceType } from '@kash/domain';
 import * as api from '@kash/supabase-client';
 import { supabase } from '@/services/supabase';
+import { now } from '@/lib/clock';
 import { useKashStore, type KashState } from '@/store';
 import { persist, type PersistOptions } from './persist';
 import { DATA_SOURCE } from './source';
@@ -54,7 +55,8 @@ function wrap<K extends ActionName>(
   useKashStore.setState({ [name]: wrapped } as Partial<State>);
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+// data LOCAL de hoje, pelo relógio do app (toISOString seria UTC: depois das 21h no Brasil já é amanhã)
+const today = () => toISODate(now());
 
 /** espaço do casal para gravar: `shared` ausente = não muda; true = do casal; false = pessoal */
 const householdOf = (state: State, shared: boolean | undefined): string | null | undefined =>

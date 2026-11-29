@@ -68,7 +68,7 @@ name: Limite dividido — cartão e restante, com as duas metas no Início
     id: "budget-save"
 - assertVisible: "Limite: R\\$ 1.300,00 no cartão \\+ R\\$ 500,00 no restante"
 - tapOn:
-    id: "profile-back"
+    id: "tab-home"
 - extendedWaitUntil:
     visible:
       id: "home-budget-split"

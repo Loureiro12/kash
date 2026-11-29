@@ -9,6 +9,9 @@ Checklist de lançamento em `docs/release.md` › 5.2.
 
 Base: iOS 1.3.0 build 17 (commit `091a91c`, aprovado na App Store). A 1.3.0 fechou para novos builds na Apple; os builds 18 a 20 (1.3.0) foram recusados no envio por isso.
 
+- **Perfil na barra de baixo**: a barra agora é Início, Cartões, +, Contas e **Perfil** (com a inicial da pessoa). Antes, o Perfil só abria tocando no avatar do Início, e pouca gente descobria. Metas saiu da barra e abre pelo atalho "Metas" do Início (antes "Guardar") e pelo card do Perfil, com botão de voltar.
+  - **Perfil reorganizado por assunto:** dados da pessoa (toque edita), atalhos grandes para **Metas** e **Conta do casal**, "Meu dinheiro" (limite, categorias, tags e modo viagem, importar, exportar), "Avisos", "App e segurança", "Ajuda", e no fim, separada e explicada, a "Zona de cuidado" (zerar e excluir).
+- **Correção:** ações enviadas ao servidor sem data escolhida usavam a data em UTC; entre 21h e meia-noite no Brasil iam com a data de amanhã. Agora usam a data local.
 - **Conta compartilhada do casal** (Perfil › Conta compartilhada):
   - **Convite:** código de 8 letras ou link `com.andreloureiro.kash://convite?codigo=…`, que vale 7 dias; até 2 pessoas.
   - **O que é compartilhado:** contas, cartões, contas fixas e metas marcadas "Compartilhar com…". Os dois veem e lançam; lançamentos, parcelas e faturas herdam isso da conta ou do cartão. Dá para compartilhar algo que já existe abrindo e ligando.
@@ -30,6 +33,7 @@ Base: iOS 1.3.0 build 17 (commit `091a91c`, aprovado na App Store). A 1.3.0 fech
 ### Texto de "Novidades" para as lojas
 
 > Novidades desta versão:
+> • Perfil na barra de baixo, reorganizado para achar tudo mais rápido.
 > • Conta compartilhada do casal: convide quem você ama, dividam contas, cartões, contas fixas e metas, e recebam um aviso a cada gasto.
 > • Retrospectiva do mês: veja seu mês num card e compartilhe, com ou sem os valores.
 > • "E aí Siri, lançar no Kash": diga o gasto e confirme num toque.
