@@ -9,8 +9,10 @@ Checklist de lançamento em `docs/release.md` › 5.2.
 
 Base: iOS 1.3.0 build 17 (commit `091a91c`, aprovado na App Store). A 1.3.0 fechou para novos builds na Apple; os builds 18 a 20 (1.3.0) foram recusados no envio por isso.
 
-- **Perfil na barra de baixo**: a barra agora é Início, Cartões, +, Contas e **Perfil** (com a inicial da pessoa). Antes, o Perfil só abria tocando no avatar do Início, e pouca gente descobria. Metas saiu da barra e abre pelo card do Perfil, com botão de voltar.
+- **Perfil na barra de baixo**: a barra agora tem **Perfil** (com a inicial da pessoa). Antes, o Perfil só abria tocando no avatar do Início, e pouca gente descobria. Metas saiu da barra e abre pelo card do Perfil, com botão de voltar.
   - **Perfil reorganizado por assunto:** dados da pessoa (toque edita), atalhos grandes para **Metas** e **Conta do casal**, "Meu dinheiro" (limite, categorias, tags e modo viagem, importar, exportar), "Avisos", "App e segurança", "Ajuda", e no fim, separada e explicada, a "Zona de cuidado" (zerar e excluir).
+- **Aba Análise na barra de baixo** (Início, **Análise**, Cartões, +, Contas, Perfil; o + continua no centro). No topo, a **análise do mês feita pela IA** (Claude): um status (Indo bem / Atenção / Alerta), um título, um resumo com os números da pessoa e de 3 a 5 pontos (o que vai bem, onde prestar atenção e dicas práticas com valor). Só gera quando a pessoa toca em "Gerar análise" (o mesmo aceite de envio do resumo à Anthropic do assistente); a última fica salva no aparelho, com "Atualizar". Limite de 6 análises a cada 24 h, separado das perguntas ao assistente. Abaixo, os números do antigo **Relatório** (dia, semana, mês, categorias, limite dividido, previsão e tags), que virou essa aba: o card do Início e as notificações (`/report?periodo=`) abrem nela.
+  - **Backend:** a Edge Function `assistant` ganhou o modo `analysis` (resposta em JSON com structured outputs, uso registrado em `ai_calls` com purpose `analysis`). **Precisa publicar a função** (`pnpm functions:deploy`) antes do build ir para as lojas.
 - **Boas-vindas com escolha de tema:** o primeiro passo do primeiro acesso agora pergunta "Como você prefere o Kash?", com uma miniatura do tema **Escuro** e do **Claro**. O tema muda na hora em que a pessoa toca e é salvo na conta (dá pra trocar depois em Perfil). As boas-vindas passam a ter 4 passos: tema, contas, cartão e limite. O Kash web ganhou o mesmo passo.
 - **Cartões: todos os cartões juntos.** Com 2 ou mais cartões, o topo da tela mostra quanto saiu no mês somando todos, uma barra dividida na cor de cada cartão, quanto e quantos % foi em cada um (toque abre o cartão) e o limite usado somado, com o disponível.
 - **Início avisa quando passou do limite:** o card principal fica vermelho, com ícone de alerta, "Você passou do limite do mês", quanto passou ("R$ X acima") e quantos dias faltam pro mês virar. Dentro do limite, continua verde com quanto ainda dá pra gastar.
@@ -43,6 +45,7 @@ Base: iOS 1.3.0 build 17 (commit `091a91c`, aprovado na App Store). A 1.3.0 fech
 ### Texto de "Novidades" para as lojas
 
 > Novidades desta versão:
+> • Nova aba Análise: seus números e uma leitura do mês feita por IA, com o que vai bem, onde prestar atenção e dicas.
 > • Perfil na barra de baixo, reorganizado para achar tudo mais rápido.
 > • Conta compartilhada do casal: convide quem você ama, dividam contas, cartões, contas fixas e metas, e recebam um aviso a cada gasto.
 > • Retrospectiva do mês: veja seu mês num card e compartilhe, com ou sem os valores.

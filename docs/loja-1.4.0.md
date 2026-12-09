@@ -20,6 +20,7 @@ Novidades desta versão:
 • Quem me deve: anote empréstimos e contas divididas, receba o lembrete no dia e cobre com uma mensagem pronta.
 • Widget com números: quanto saiu hoje e quanto sobra no mês, na tela inicial e na tela bloqueada.
 • Crie uma categoria nova sem sair do lançamento.
+• Nova aba Análise: seus números e uma leitura do mês feita por IA, com o que vai bem, onde prestar atenção e dicas.
 • Perfil na barra de baixo, reorganizado para achar tudo mais rápido.
 • Correções e melhorias.
 ```

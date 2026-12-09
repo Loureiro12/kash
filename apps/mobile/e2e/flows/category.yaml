@@ -1,5 +1,5 @@
 appId: ${APP_ID}
-name: Gastos por categoria — do Relatório para a categoria, mês a mês, e troca pelos chips
+name: Gastos por categoria — da Análise para a categoria, mês a mês, e troca pelos chips
 ---
 - runFlow: ../subflows/login.yaml
 - tapOn:

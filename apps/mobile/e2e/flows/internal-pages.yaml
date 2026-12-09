@@ -1,19 +1,21 @@
 appId: ${APP_ID}
-name: Relatório, Previsão, Termos e Privacidade
+name: Análise, Previsão, Termos e Privacidade
 ---
 - runFlow: ../subflows/login.yaml
 
-# Relatório
+# Análise (pelo card do Início)
 - tapOn:
     id: "home-budget-card"
 - assertVisible:
     id: "report-screen"
-- assertVisible: "Relatório"
+- assertVisible: "Análise"
+- assertVisible:
+    id: "analysis-card"
 - assertVisible: "Por categoria"
 - assertVisible:
     id: "report-cat-Lazer"
 
-# Previsão (pelo Relatório): trocar mês selecionado
+# Previsão (pela Análise): trocar mês selecionado
 - scrollUntilVisible:
     element:
       id: "report-forecast"

@@ -17,7 +17,7 @@ tags: [smoke]
     id: "home-toggle-hide"
 - assertVisible: "Saldo nas contas.*R\\$ 4.225,50.*"
 
-# Card "Pode gastar" abre o relatório
+# Card "Pode gastar" abre a aba Análise
 - tapOn:
     id: "home-budget-card"
 - assertVisible:
@@ -26,7 +26,7 @@ tags: [smoke]
 - scrollUntilVisible:
     element: "Por categoria"
     direction: DOWN
-# a previsão saiu do Início: abre pelo Relatório
+# a previsão saiu do Início: abre pela Análise
 - scrollUntilVisible:
     element:
       id: "report-forecast"
@@ -38,7 +38,7 @@ tags: [smoke]
 - tapOn:
     id: "forecast-back"
 - tapOn:
-    id: "report-back"
+    id: "tab-home"
 - assertVisible:
     id: "home-screen"
 

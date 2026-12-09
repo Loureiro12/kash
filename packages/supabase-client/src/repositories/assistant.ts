@@ -59,3 +59,37 @@ export async function askAssistant(db: KashClient, input: { messages: AssistantT
     throw toKashError(err);
   }
 }
+
+/** análise do mês feita pela IA (aba Análise); o servidor já confere o formato */
+export interface FinanceAnalysis {
+  status: 'good' | 'attention' | 'alert';
+  title: string;
+  summary: string;
+  points: { kind: 'positive' | 'attention' | 'tip'; text: string }[];
+}
+
+const ANALYSIS_ERRORS: Record<string, string> = {
+  ...ERRORS,
+  daily_limit: 'Você já pediu as análises de hoje. Volte amanhã para uma nova!',
+  ai_not_configured: 'A análise ainda não está disponível.',
+  ai_failed: 'Não deu pra gerar a análise agora. Tente de novo em instantes.',
+  invalid_context: 'Lance alguns gastos para o Kash ter o que analisar.',
+};
+
+/**
+ * Pede a análise do mês (Edge Function `assistant`, modo `analysis`). `context` é o mesmo resumo do
+ * assistente (`buildAssistantContext`); nada é guardado no servidor além da contagem de uso.
+ */
+export async function analyzeFinances(db: KashClient, input: { context: string }): Promise<{ analysis: FinanceAnalysis; remaining: number }> {
+  try {
+    const { data, error } = await db.functions.invoke('assistant', { body: { mode: 'analysis', context: input.context } });
+    if (error) {
+      const res = await (error as { context?: Response }).context?.json?.().catch(() => null);
+      const code = (res as { error?: string } | null)?.error ?? '';
+      throw new KashApiError(code === 'daily_limit' ? 'conflict' : code === 'unauthorized' ? 'unauthorized' : 'unknown', ANALYSIS_ERRORS[code] ?? ANALYSIS_ERRORS.ai_failed!, error);
+    }
+    return data as { analysis: FinanceAnalysis; remaining: number };
+  } catch (err) {
+    throw toKashError(err);
+  }
+}

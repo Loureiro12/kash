@@ -46,7 +46,7 @@ describe('Início simplificado', () => {
     expect(screen.getByTestId('home-left')).toHaveTextContent('R$ 1.400,00');
     expect(screen.getByTestId('home-month-spent')).toHaveTextContent('Gastou R$ 600,00 de R$ 2.000,00');
     await fireEvent.press(screen.getByTestId('home-budget-card'));
-    expect(mockPush).toHaveBeenCalledWith('/report');
+    expect(mockNavigate).toHaveBeenCalledWith('/analysis');
   });
 
   it('passou do limite: card de alerta com quanto passou e quantos dias faltam pro mês virar', async () => {

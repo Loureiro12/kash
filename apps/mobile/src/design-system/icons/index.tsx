@@ -29,6 +29,10 @@ import {
   ScanText,
   LogOut,
   TriangleAlert,
+  ChartColumn,
+  ThumbsUp,
+  Lightbulb,
+  RefreshCw,
 } from 'lucide-react-native';
 import React from 'react';
 
@@ -57,7 +61,11 @@ export type IconName =
   | 'camera'
   | 'scan'
   | 'logout'
-  | 'alert';
+  | 'alert'
+  | 'chart'
+  | 'thumbs-up'
+  | 'lightbulb'
+  | 'refresh';
 
 const map = {
   home: Home,
@@ -85,6 +93,10 @@ const map = {
   scan: ScanText,
   logout: LogOut,
   alert: TriangleAlert,
+  chart: ChartColumn,
+  'thumbs-up': ThumbsUp,
+  lightbulb: Lightbulb,
+  refresh: RefreshCw,
 } as const;
 
 export interface IconProps {

@@ -16,16 +16,20 @@ interface TabDef {
 
 const TABS: TabDef[] = [
   { key: 'home', label: 'Início', icon: 'home', href: '/', match: (p) => p === '/' || p === '/index' },
+  { key: 'analysis', label: 'Análise', icon: 'chart', href: '/analysis', match: (p) => p.startsWith('/analysis') },
   { key: 'cards', label: 'Cartões', icon: 'card', href: '/cards', match: (p) => p.startsWith('/cards') },
   { key: 'accounts', label: 'Contas', icon: 'wallet', href: '/accounts', match: (p) => p.startsWith('/accounts') },
   // perfil: a inicial da pessoa no lugar do ícone (ativa também nas páginas internas do perfil)
   { key: 'profile', label: 'Perfil', icon: 'home', href: '/profile', match: (p) => p === '/profile' || p.startsWith('/profile/') },
 ];
 
+/** abas à esquerda do + (o resto fica à direita) */
+const LEFT = 3;
+
 /**
- * Tab bar flutuante (pílula 66px, 20px das laterais, 32px do fundo) com 4 abas
- * (Início, Cartões | + | Contas, Perfil) e botão central + (54px). Em páginas internas nenhuma
- * aba fica ativa; nas do perfil, o Perfil fica.
+ * Tab bar flutuante (pílula 66px, 20px das laterais, 32px do fundo) com 5 abas
+ * (Início, Análise, Cartões | + | Contas, Perfil) e botão + (54px) sempre no centro: cada lado ocupa
+ * metade da barra. Em páginas internas nenhuma aba fica ativa; nas do perfil, o Perfil fica.
  */
 export function FloatingTabBar() {
   const { colors } = useTheme();
@@ -62,9 +66,11 @@ export function FloatingTabBar() {
             shadows.tabBar,
           ]}
         >
-          {TABS.slice(0, 2).map((t) => (
-            <TabButton key={t.key} tab={t} active={t.match(pathname)} onPress={() => router.navigate(t.href)} />
-          ))}
+          <View style={{ flex: 1, flexDirection: 'row' }}>
+            {TABS.slice(0, LEFT).map((t) => (
+              <TabButton key={t.key} tab={t} active={t.match(pathname)} onPress={() => router.navigate(t.href)} />
+            ))}
+          </View>
           <Pressable
             onPress={() => openSheet('expense')}
             testID="tab-add"
@@ -85,9 +91,11 @@ export function FloatingTabBar() {
           >
             <Icon name="plus" size={24} color={colors.onAccent} strokeWidth={2.8} />
           </Pressable>
-          {TABS.slice(2).map((t) => (
-            <TabButton key={t.key} tab={t} active={t.match(pathname)} onPress={() => router.navigate(t.href)} />
-          ))}
+          <View style={{ flex: 1, flexDirection: 'row' }}>
+            {TABS.slice(LEFT).map((t) => (
+              <TabButton key={t.key} tab={t} active={t.match(pathname)} onPress={() => router.navigate(t.href)} />
+            ))}
+          </View>
         </View>
       </View>
     </View>
@@ -120,7 +128,7 @@ function TabButton({ tab, active, onPress }: { tab: TabDef; active: boolean; onP
       ) : (
         <Icon name={tab.icon} size={22} color={color} />
       )}
-      <Text variant="tab" color={color}>
+      <Text variant="tab" color={color} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {tab.label}
       </Text>
     </Pressable>

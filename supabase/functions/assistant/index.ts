@@ -1,6 +1,6 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.13.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { handleAssistant, PROPOSAL_TOOL, proposalTool, type AssistantPrompt } from './handler.ts';
+import { ANALYSIS_SCHEMA, handleAssistant, PROPOSAL_TOOL, proposalTool, type AssistantPrompt } from './handler.ts';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -50,6 +50,24 @@ async function callModel(prompt: AssistantPrompt) {
   return { text, toolInputs, stopReason: message.stop_reason, usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens } };
 }
 
+/** análise da aba Análise: resposta em JSON (structured outputs), sem ferramentas nem conversa */
+async function callAnalysis(prompt: { system: string; context: string }) {
+  const stream = anthropic!.beta.messages.stream({
+    model,
+    max_tokens: 16000,
+    output_config: { effort, format: { type: 'json_schema', schema: ANALYSIS_SCHEMA } },
+    ...(supportsFallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
+    system: [{ type: 'text', text: prompt.system, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: `<dados_financeiros>\n${prompt.context}\n</dados_financeiros>\n\nFaça a análise do meu mês.` }],
+  });
+  const message = await stream.finalMessage();
+  const text = message.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
+    .map((b) => b.text)
+    .join('');
+  return { text, stopReason: message.stop_reason, usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens } };
+}
+
 Deno.serve((req) =>
   handleAssistant(req, {
     getUserId: async (authorization) => {
@@ -57,14 +75,15 @@ Deno.serve((req) =>
       const { data, error } = await client.auth.getUser();
       return error || !data.user ? null : data.user.id;
     },
-    countRecentCalls: async (userId) => {
+    countRecentCalls: async (userId, purpose) => {
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-      const { count } = await admin.from('ai_calls').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('purpose', 'assistant').gte('created_at', since);
+      const { count } = await admin.from('ai_calls').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('purpose', purpose).gte('created_at', since);
       return count ?? 0;
     },
-    logCall: async (userId, usage) => {
-      await admin.from('ai_calls').insert({ user_id: userId, purpose: 'assistant', input_tokens: usage.input_tokens, output_tokens: usage.output_tokens });
+    logCall: async (userId, usage, purpose) => {
+      await admin.from('ai_calls').insert({ user_id: userId, purpose, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens });
     },
     callModel: anthropic ? callModel : null,
+    callAnalysis: anthropic ? callAnalysis : null,
   }),
 );

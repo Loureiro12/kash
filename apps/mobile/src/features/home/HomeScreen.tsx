@@ -86,7 +86,7 @@ export function HomeScreen() {
         variant="accent"
         radius="cardXl"
         padding={[22, 20]}
-        onPress={() => router.push('/report')}
+        onPress={() => router.navigate('/analysis')}
         style={[{ marginTop: 10, gap: 6 }, over ? { backgroundColor: isDark ? colors.neg : staticColors.negCardLight } : null]}
         testID="home-budget-card"
       >

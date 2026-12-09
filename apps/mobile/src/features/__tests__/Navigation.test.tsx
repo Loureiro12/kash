@@ -26,6 +26,15 @@ describe('barra de baixo', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith('/profile');
   });
 
+  it('aba Análise entre Início e Cartões: abre a tela e fica ativa nela', async () => {
+    mockPath = '/analysis';
+    await renderWithTheme(<FloatingTabBar />);
+    expect(screen.getByTestId('tab-analysis')).toBeSelected();
+    expect(screen.getByTestId('tab-analysis').props.accessibilityLabel).toBe('Análise');
+    await fireEvent.press(screen.getByTestId('tab-analysis'));
+    expect(mockRouter.navigate).toHaveBeenCalledWith('/analysis');
+  });
+
   it('Perfil fica ativo também nas páginas internas dele', async () => {
     mockPath = '/profile/shared';
     await renderWithTheme(<FloatingTabBar />);

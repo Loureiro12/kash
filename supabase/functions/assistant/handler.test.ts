@@ -1,5 +1,16 @@
 import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
-import { ASSISTANT_DAILY_LIMIT, failureReason, handleAssistant, MAX_HISTORY, MAX_IMAGE_CHARS, MAX_USER_CHARS, proposalTool, sanitizeLedger, sanitizeMessages, type AssistantDeps, type AssistantPrompt } from './handler.ts';
+import { ANALYSIS_DAILY_LIMIT, ASSISTANT_DAILY_LIMIT, toAnalysis, failureReason, handleAssistant, MAX_HISTORY, MAX_IMAGE_CHARS, MAX_USER_CHARS, proposalTool, sanitizeLedger, sanitizeMessages, type AssistantDeps, type AssistantPrompt } from './handler.ts';
+
+const ANALYSIS_OK = {
+  status: 'atencao',
+  titulo: 'Mês apertado no fim',
+  resumo: 'Você gastou R$ 1.400,00 de R$ 2.000,00 e faltam 10 dias.',
+  pontos: [
+    { tipo: 'positivo', texto: 'Contas fixas em dia.' },
+    { tipo: 'atencao', texto: 'Comida subiu 30% sobre a média.' },
+    { tipo: 'dica', texto: 'Segure R$ 60 por dia até o dia 30.' },
+  ],
+};
 
 function deps(over: Partial<AssistantDeps> = {}) {
   const prompts: AssistantPrompt[] = [];
@@ -14,6 +25,7 @@ function deps(over: Partial<AssistantDeps> = {}) {
       prompts.push(p);
       return { text: '  Dá sim: sobram **R$ 600,00** no mês.  ', stopReason: 'end_turn', usage: { input_tokens: 3000, output_tokens: 120 } };
     },
+    callAnalysis: async () => ({ text: JSON.stringify(ANALYSIS_OK), stopReason: 'end_turn', usage: { input_tokens: 2500, output_tokens: 300 } }),
     ...over,
   };
   return { d, prompts, logged };
@@ -149,4 +161,42 @@ Deno.test('foto: vai junto ao prompt; tipo errado, base64 inválido e foto grand
   // sem foto: nada no prompt
   await handleAssistant(post(valid), d);
   assertEquals(prompts[1]!.image, null);
+});
+
+Deno.test('análise: devolve o JSON já traduzido, com limite e registro próprios', async () => {
+  const purposes: string[] = [];
+  const { d } = deps({
+    countRecentCalls: async (_u, purpose) => {
+      purposes.push(purpose);
+      return 2;
+    },
+    logCall: async (_u, _usage, purpose) => {
+      purposes.push(`log:${purpose}`);
+    },
+  });
+  const res = await handleAssistant(post({ mode: 'analysis', context: '## Mês' }), d);
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.analysis.status, 'attention');
+  assertEquals(body.analysis.title, 'Mês apertado no fim');
+  assertEquals(body.analysis.points.map((p: { kind: string }) => p.kind), ['positive', 'attention', 'tip']);
+  assertEquals(body.remaining, ANALYSIS_DAILY_LIMIT - 3);
+  assertEquals(purposes, ['analysis', 'log:analysis']);
+});
+
+Deno.test('análise: sem resumo 400, limite 429, resposta fora do formato 502', async () => {
+  assertEquals((await handleAssistant(post({ mode: 'analysis', context: '' }), deps().d)).status, 400);
+  assertEquals((await handleAssistant(post({ mode: 'analysis', context: 'x' }), deps({ countRecentCalls: async () => ANALYSIS_DAILY_LIMIT }).d)).status, 429);
+  const bad = deps({ callAnalysis: async () => ({ text: '{"status":"ok"}', stopReason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }) });
+  const res = await handleAssistant(post({ mode: 'analysis', context: 'x' }), bad.d);
+  assertEquals(res.status, 502);
+  assertEquals((await res.json()).reason, 'format');
+  assertEquals((await handleAssistant(post({ mode: 'analysis', context: 'x' }), deps({ callAnalysis: null }).d)).status, 503);
+});
+
+Deno.test('toAnalysis: descarta pontos inválidos e corta tamanhos', () => {
+  const a = toAnalysis(JSON.stringify({ ...ANALYSIS_OK, titulo: 'x'.repeat(500), pontos: [{ tipo: 'outro', texto: 'a' }, { tipo: 'dica', texto: '  b  ' }] }))!;
+  assertEquals(a.title.length, 120);
+  assertEquals(a.points, [{ kind: 'tip', text: 'b' }]);
+  assertEquals(toAnalysis('não é json'), null);
 });

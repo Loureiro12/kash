@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+name: Aba Análise — card da IA no topo (sem gerar sozinha) e os números abaixo
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: "tab-analysis"
+- assertVisible:
+    id: "report-screen"
+- assertVisible:
+    id: "analysis-screen-title"
+- assertVisible:
+    id: "analysis-card"
+# primeira vez: explica o envio à Anthropic e só gera quando a pessoa pede
+# (gerar chama a IA de verdade: fica fora do E2E; coberto nos testes da tela e da Edge Function)
+- assertVisible:
+    id: "analysis-consent"
+- assertVisible:
+    id: "analysis-generate"
+- assertVisible:
+    id: "tab-analysis"
+    selected: true
+- scrollUntilVisible:
+    element: "Por categoria"
+    direction: DOWN
+- takeScreenshot: analysis-tab
