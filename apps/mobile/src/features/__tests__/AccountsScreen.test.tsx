@@ -29,14 +29,14 @@ describe('Contas › Fixas: marcar como paga', () => {
     await renderWithTheme(<AccountsScreen />);
 
     await fireEvent.press(screen.getByTestId(`bill-${bill.id}`));
-    expect(screen.getByTestId(`bill-${bill.id}-check-loading`)).toBeTruthy();
+    expect(screen.getByTestId(`bill-${bill.id}-loading`)).toBeTruthy();
     expect(screen.getByTestId(`bill-${bill.id}`)).toBeDisabled();
     await fireEvent.press(screen.getByTestId(`bill-${bill.id}`));
     expect(mocked.payBill).toHaveBeenCalledTimes(1);
 
     resolve();
     await flush();
-    expect(screen.queryByTestId(`bill-${bill.id}-check-loading`)).toBeNull();
+    expect(screen.queryByTestId(`bill-${bill.id}-loading`)).toBeNull();
     expect(screen.getByTestId(`bill-${bill.id}`)).not.toBeDisabled();
     expect(screen.getByTestId(`bill-${bill.id}-status`)).toHaveTextContent(/^Paga/);
   });
@@ -49,9 +49,9 @@ describe('Contas › Fixas: marcar como paga', () => {
     await renderWithTheme(<AccountsScreen />);
 
     await fireEvent.press(screen.getByTestId(`bill-${bill.id}`));
-    expect(screen.getByTestId(`bill-${bill.id}-check-loading`)).toBeTruthy();
+    expect(screen.getByTestId(`bill-${bill.id}-loading`)).toBeTruthy();
     resolve();
     await flush();
-    expect(screen.queryByTestId(`bill-${bill.id}-check-loading`)).toBeNull();
+    expect(screen.queryByTestId(`bill-${bill.id}-loading`)).toBeNull();
   });
 });

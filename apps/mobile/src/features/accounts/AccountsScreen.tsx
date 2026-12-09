@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
-import { Button, Card, CheckCircle, DashedButton, EmptyState, Pressable, Screen, SegmentedControl, Text, TileIcon } from '@/design-system';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Button, Card, CheckCircle, DashedButton, EmptyState, Pressable, Screen, SegmentedControl, Text, TileIcon, radii, useTheme } from '@/design-system';
 import { DataGate } from '../navigation/DataGate';
 import { formatBRL, totalBalance } from '@kash/domain';
 import { useBillsSummary, useBillsView, useKashStore, useMoney, usePending } from '@/store';
@@ -147,6 +147,7 @@ function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
   const toggle = useKashStore((s) => s.toggleBillPaid);
   const openEdit = useKashStore((s) => s.openEdit);
   const busy = usePending(`bill:${b.id}`);
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={() => toggle(b.id)}
@@ -160,8 +161,8 @@ function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
       accessibilityLabel={`${b.name}, ${b.paid ? 'paga' : `vence dia ${b.dueDay}`}${sourceName ? `, cobrada em ${sourceName}` : ''}`}
       accessibilityHint="Toque marca como paga; toque longo edita"
     >
-      <Card radius="card" padding={[14, 16]} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: b.paid ? 0.55 : 1 }}>
-        <CheckCircle checked={b.paid} loading={busy} testID={`bill-${b.id}-check`} />
+      <Card radius="card" padding={[14, 16]} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: busy ? 1 : b.paid ? 0.55 : 1 }}>
+        <CheckCircle checked={b.paid} testID={`bill-${b.id}-check`} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text variant="title" numberOfLines={1} style={b.paid ? { textDecorationLine: 'line-through' } : null}>
             {b.name}
@@ -172,7 +173,17 @@ function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
           </Text>
         </View>
         <Text variant="valueLg">{formatBRL(b.amount)}</Text>
+        {/* esperando o servidor: conteúdo esmaecido e o carregando no meio do card (o toque fica bloqueado) */}
+        {busy ? (
+          <View style={[StyleSheet.absoluteFill, styles.busy, { backgroundColor: colors.overlay }]} testID={`bill-${b.id}-loading`}>
+            <ActivityIndicator color={colors.text} />
+          </View>
+        ) : null}
       </Card>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  busy: { alignItems: 'center', justifyContent: 'center', borderRadius: radii.card },
+});
