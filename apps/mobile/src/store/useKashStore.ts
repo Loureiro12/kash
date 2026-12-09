@@ -218,6 +218,8 @@ export interface KashState {
     dataStatus: DataStatus;
     selectedCardId: string | null;
     accountsSegment: AccountsSegment;
+    /** itens esperando o servidor (ex.: `bill:<id>` ao marcar como paga): a tela mostra o carregando */
+    pending: Record<string, true>;
     /** meta alvo do sheet de depósito */
     depositGoalId: string | null;
     /** transferência em edição no sheet de transferência (null = nova) */
@@ -310,6 +312,8 @@ export interface KashState {
   hideToast: () => void;
   selectCard: (id: string) => void;
   setAccountsSegment: (segment: AccountsSegment) => void;
+  /** liga/desliga o carregando de um item (`bill:<id>`) enquanto a escrita vai ao servidor */
+  setPending: (key: string, on: boolean) => void;
 
   // domain
   addTransaction: (input: NewTransaction) => void;
@@ -376,7 +380,7 @@ const buildInitial = (dataStatus: DataStatus = DATA_SOURCE === 'remote' ? 'loadi
     debts: [] as Debt[],
     household: null as Household | null,
     serverData: null as ScopedData | null,
-    ui: { sheet: null, sheetNonce: 0, toast: null, toastAction: null, editingTxId: null, lastDeleted: null, editing: null, dataStatus, selectedCardId: seed.cards[0]?.id ?? null, accountsSegment: 'bank' as AccountsSegment, depositGoalId: null, payInvoiceId: null, transferId: null, transferDraft: null as TransferDraft | null, newTxKind: 'expense' as TxKind, newTxDraft: null as NewTxDraft | null, quickAdd: null, quickEntryText: null, debtDraft: null as DebtDraft | null },
+    ui: { sheet: null, sheetNonce: 0, toast: null, toastAction: null, editingTxId: null, lastDeleted: null, editing: null, dataStatus, selectedCardId: seed.cards[0]?.id ?? null, accountsSegment: 'bank' as AccountsSegment, pending: {}, depositGoalId: null, payInvoiceId: null, transferId: null, transferDraft: null as TransferDraft | null, newTxKind: 'expense' as TxKind, newTxDraft: null as NewTxDraft | null, quickAdd: null, quickEntryText: null, debtDraft: null as DebtDraft | null },
   };
 };
 
@@ -775,6 +779,14 @@ export const useKashStore = create<KashState>((set, get) => ({
   },
   selectCard: (id) => set((s) => ({ ui: { ...s.ui, selectedCardId: id } })),
   setAccountsSegment: (segment) => set((s) => ({ ui: { ...s.ui, accountsSegment: segment } })),
+  setPending: (key, on) =>
+    set((s) => {
+      if (on === Boolean(s.ui.pending[key])) return s;
+      const pending = { ...s.ui.pending };
+      if (on) pending[key] = true;
+      else delete pending[key];
+      return { ui: { ...s.ui, pending } };
+    }),
 
   addTransaction: ({ kind, amountCents, category, sourceId, note, installments, date, firstInstallmentMonth, tag: rawTag }) => {
     const amount = amountCents / 100;

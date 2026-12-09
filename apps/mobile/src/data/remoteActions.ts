@@ -34,6 +34,8 @@ const originals: Partial<State> = {};
 interface WrapOptions extends PersistOptions {
   /** não executa a versão local (o servidor faz o trabalho e o snapshot traz o resultado) */
   replaceLocal?: boolean;
+  /** chave do item (ex.: `bill:<id>`) marcada como pendente até o servidor responder e o snapshot voltar */
+  pendingKey?: (args: any[]) => string;
 }
 
 function wrap<K extends ActionName>(
@@ -49,7 +51,12 @@ function wrap<K extends ActionName>(
     const result = options.replaceLocal ? undefined : original(...args);
     const after = useKashStore.getState();
     const task = remote(args as Parameters<Extract<State[K], AnyFn>>, before, after);
-    if (task) void persist(() => task, { onError: options.onError ?? toast, onSuccess: options.onSuccess });
+    if (task) {
+      const key = options.pendingKey?.(args);
+      const setPending = (on: boolean) => key && useKashStore.getState().setPending(key, on);
+      setPending(true);
+      void persist(() => task, { onError: options.onError ?? toast, onSuccess: options.onSuccess }).finally(() => setPending(false));
+    }
     return result;
   };
   useKashStore.setState({ [name]: wrapped } as Partial<State>);
@@ -135,7 +142,7 @@ export function installRemoteActions() {
     // pessoal da outra pessoa (só leitura): o store já avisou, nada vai ao servidor
     if (!bill || !canEditItem(bill, before.userId)) return undefined;
     return bill.paid ? api.unpayBill(db, id) : api.payBill(db, id);
-  });
+  }, { pendingKey: ([id]) => `bill:${id}` });
   wrap('addBill', ([input], before, after) => {
     const created = api.createBill(db, { name: input.name, amount: input.amount, dueDay: input.dueDay, category: input.category, source: input.sourceId ? { type: sourceTypeOf(before, input.sourceId), id: input.sourceId } : null, householdId: householdOf(before, input.shared) });
     // assinatura detectada com a cobrança deste mês já lançada: liga como pagamento (sem criar outro lançamento)

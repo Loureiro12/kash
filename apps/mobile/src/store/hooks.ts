@@ -210,3 +210,8 @@ export function useTagSummary(tag: string) {
     return { ...summary, views: summary.txs.map((t) => txView(t, accounts, cards, today, colors)) };
   }, [txs, accounts, cards, colors, tag]);
 }
+
+/** true enquanto a escrita do item (ex.: `bill:<id>`) não volta do servidor */
+export function usePending(key: string): boolean {
+  return useKashStore((s) => Boolean(s.ui.pending[key]));
+}

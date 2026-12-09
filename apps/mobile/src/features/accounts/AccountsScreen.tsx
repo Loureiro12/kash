@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Button, Card, CheckCircle, DashedButton, EmptyState, Pressable, Screen, SegmentedControl, Text, TileIcon } from '@/design-system';
 import { DataGate } from '../navigation/DataGate';
 import { formatBRL, totalBalance } from '@kash/domain';
-import { useBillsSummary, useBillsView, useKashStore, useMoney } from '@/store';
+import { useBillsSummary, useBillsView, useKashStore, useMoney, usePending } from '@/store';
 import type { AccountsSegment } from '@/store';
 import { RecurringSuggestions } from './RecurringSuggestions';
 import { DebtsList } from '../debts/DebtsList';
@@ -62,6 +62,8 @@ function BankAccounts() {
           {money(totalBalance(accounts))}
         </Text>
       </Card>
+      {/* adicionar fica no alto, antes da lista (não some lá embaixo quando há muitas contas) */}
+      <DashedButton label="+ Adicionar conta" onPress={() => openSheet('addAccount')} testID="accounts-add" style={{ marginTop: 14 }} />
       <View style={{ gap: 10, marginTop: 14 }}>
         {accounts.map((a) => (
           <Pressable
@@ -87,7 +89,6 @@ function BankAccounts() {
         ))}
         {accounts.length >= 2 ? <Button label="⇄ Transferir entre contas" variant="soft" size="md" onPress={() => openTransfer()} testID="accounts-transfer" /> : null}
         {accounts.length > 0 ? <Button label="Importar extrato (OFX/CSV)" variant="secondary" size="md" onPress={() => router.push({ pathname: '/import', params: { type: 'account' } })} testID="accounts-import" /> : null}
-        <DashedButton label="+ Adicionar conta" onPress={() => openSheet('addAccount')} testID="accounts-add" />
       </View>
     </View>
   );
@@ -95,9 +96,7 @@ function BankAccounts() {
 
 function FixedBills() {
   const bills = useBillsView();
-  const toggle = useKashStore((s) => s.toggleBillPaid);
   const openSheet = useKashStore((s) => s.openSheet);
-  const openEdit = useKashStore((s) => s.openEdit);
   const summary = useBillsSummary();
   if (bills.length === 0) {
     return (
@@ -128,40 +127,52 @@ function FixedBills() {
           </Text>
         </Card>
       </View>
+      <DashedButton label="+ Nova conta fixa" onPress={() => openSheet('addBill')} testID="bills-add" style={{ marginTop: 14 }} />
       <Text variant="meta" color="muted" style={{ marginTop: 16 }}>
         Toque pra marcar como paga · segure pra editar
       </Text>
       <View style={{ gap: 10, marginTop: 10 }}>
-        {bills.map(({ bill: b, sourceName }) => (
-          <Pressable
-            key={b.id}
-            onPress={() => toggle(b.id)}
-            onLongPress={() => openEdit({ kind: 'bill', id: b.id })}
-            testID={`bill-${b.id}`}
-            haptic="light"
-            pressedOpacity={0.8}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: b.paid }}
-            accessibilityLabel={`${b.name}, ${b.paid ? 'paga' : `vence dia ${b.dueDay}`}${sourceName ? `, cobrada em ${sourceName}` : ''}`}
-            accessibilityHint="Toque marca como paga; toque longo edita"
-          >
-            <Card radius="card" padding={[14, 16]} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: b.paid ? 0.55 : 1 }}>
-              <CheckCircle checked={b.paid} testID={`bill-${b.id}-check`} />
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text variant="title" numberOfLines={1} style={b.paid ? { textDecorationLine: 'line-through' } : null}>
-                  {b.name}
-                </Text>
-                <Text variant="meta" color="muted" numberOfLines={1} testID={`bill-${b.id}-status`}>
-                  {b.paid ? 'Paga' : `Vence dia ${b.dueDay}`}
-                  {sourceName ? ` · ${sourceName}` : ''}
-                </Text>
-              </View>
-              <Text variant="valueLg">{formatBRL(b.amount)}</Text>
-            </Card>
-          </Pressable>
+        {bills.map((view) => (
+          <BillRow key={view.bill.id} view={view} />
         ))}
-        <DashedButton label="+ Nova conta fixa" onPress={() => openSheet('addBill')} testID="bills-add" />
       </View>
     </View>
+  );
+}
+
+type BillView = ReturnType<typeof useBillsView>[number];
+
+/** Conta fixa: toque marca/desmarca como paga; até o servidor confirmar, o círculo carrega e o toque fica bloqueado. */
+function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
+  const toggle = useKashStore((s) => s.toggleBillPaid);
+  const openEdit = useKashStore((s) => s.openEdit);
+  const busy = usePending(`bill:${b.id}`);
+  return (
+    <Pressable
+      onPress={() => toggle(b.id)}
+      disabled={busy}
+      onLongPress={() => openEdit({ kind: 'bill', id: b.id })}
+      testID={`bill-${b.id}`}
+      haptic="light"
+      pressedOpacity={0.8}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: b.paid, busy }}
+      accessibilityLabel={`${b.name}, ${b.paid ? 'paga' : `vence dia ${b.dueDay}`}${sourceName ? `, cobrada em ${sourceName}` : ''}`}
+      accessibilityHint="Toque marca como paga; toque longo edita"
+    >
+      <Card radius="card" padding={[14, 16]} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: b.paid ? 0.55 : 1 }}>
+        <CheckCircle checked={b.paid} loading={busy} testID={`bill-${b.id}-check`} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text variant="title" numberOfLines={1} style={b.paid ? { textDecorationLine: 'line-through' } : null}>
+            {b.name}
+          </Text>
+          <Text variant="meta" color="muted" numberOfLines={1} testID={`bill-${b.id}-status`}>
+            {b.paid ? 'Paga' : `Vence dia ${b.dueDay}`}
+            {sourceName ? ` · ${sourceName}` : ''}
+          </Text>
+        </View>
+        <Text variant="valueLg">{formatBRL(b.amount)}</Text>
+      </Card>
+    </Pressable>
   );
 }

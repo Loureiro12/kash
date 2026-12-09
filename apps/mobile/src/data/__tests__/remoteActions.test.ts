@@ -89,6 +89,21 @@ describe('ações remotas', () => {
     await flush();
     expect(mocked.unpayBill).toHaveBeenCalledWith(expect.anything(), 'bill2');
   });
+  it('conta fixa fica pendente até o servidor responder (também quando falha)', async () => {
+    let resolve!: () => void;
+    mocked.payBill.mockReturnValueOnce(new Promise<void>((r) => (resolve = r)) as never);
+    useKashStore.getState().toggleBillPaid('bill2');
+    expect(useKashStore.getState().ui.pending['bill:bill2']).toBe(true);
+    resolve();
+    await flush();
+    expect(useKashStore.getState().ui.pending['bill:bill2']).toBeUndefined();
+
+    mocked.unpayBill.mockRejectedValueOnce(new Error('offline'));
+    useKashStore.getState().toggleBillPaid('bill2');
+    expect(useKashStore.getState().ui.pending['bill:bill2']).toBe(true);
+    await flush();
+    expect(useKashStore.getState().ui.pending['bill:bill2']).toBeUndefined();
+  });
   it('novo cartão seleciona o id do servidor; conta fixa no cartão manda a origem certa', async () => {
     mocked.createCard.mockResolvedValueOnce({ id: 'srv-card' } as never);
     useKashStore.getState().addCard({ name: 'Novo', last4: '1111', limit: 500, closingDay: null, dueDay: null, gradientId: 'blue' });
