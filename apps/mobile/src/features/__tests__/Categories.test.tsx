@@ -3,6 +3,7 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { CategoriesScreen } from '@/features/categories/CategoriesScreen';
 import { CategorySheet } from '@/features/categories/CategorySheet';
+import { setClock } from '@/lib/clock';
 import { useKashStore } from '@/store';
 import { renderWithTheme } from '@/test/render';
 
@@ -11,6 +12,40 @@ const st = () => useKashStore.getState();
 
 beforeEach(() => {
   st().reset();
+});
+
+describe('Categorias: parte de cada uma nos gastos do mês', () => {
+  afterEach(() => setClock(null));
+
+  it('mostra a porcentagem e o valor de quem teve gasto no mês; sem gasto, nada de porcentagem', async () => {
+    setClock(new Date(2026, 11, 9, 12)); // 09/12/2026
+    const acc = st().accounts[0]!.id;
+    useKashStore.setState({
+      txs: [
+        { id: 'a', title: 'Mercado', category: 'Comida', amount: -300, date: '2026-12-02', sourceId: acc },
+        { id: 'b', title: 'Uber', category: 'Transporte', amount: -100, date: '2026-12-05', sourceId: acc },
+        // fora da conta: entrada, mês passado
+        { id: 'c', title: 'Salário', category: 'Entrada', amount: 5000, date: '2026-12-05', sourceId: acc },
+        { id: 'd', title: 'Cinema', category: 'Lazer', amount: -80, date: '2026-11-20', sourceId: acc },
+      ],
+    });
+    await renderWithTheme(<CategoriesScreen />);
+    expect(screen.getByTestId('categories-share-hint')).toHaveTextContent('A porcentagem é a parte de cada uma nos gastos de dezembro.');
+    expect(screen.getByTestId('category-Comida-pct')).toHaveTextContent('75%');
+    expect(screen.getByTestId('category-Transporte-pct')).toHaveTextContent('25%');
+    expect(screen.getByTestId('category-Comida')).toHaveTextContent(/R\$ 300,00 em dezembro/);
+    expect(screen.getByTestId('category-Comida')).toHaveProp('accessibilityLabel', expect.stringContaining('75% dos gastos de dezembro'));
+    expect(screen.getByTestId('category-Comida-bar')).toBeOnTheScreen();
+    expect(screen.queryByTestId('category-Lazer-pct')).toBeNull();
+    expect(screen.queryByTestId('category-Lazer-bar')).toBeNull();
+  });
+
+  it('sem gastos no mês: não mostra a explicação nem porcentagens', async () => {
+    setClock(new Date(2030, 0, 15, 12));
+    await renderWithTheme(<CategoriesScreen />);
+    expect(screen.queryByTestId('categories-share-hint')).toBeNull();
+    expect(screen.queryByTestId('category-Comida-pct')).toBeNull();
+  });
 });
 
 describe('Categorias', () => {

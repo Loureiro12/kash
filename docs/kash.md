@@ -204,7 +204,7 @@ Acesso: Cartões › Importar fatura, Contas › Importar extrato, ou o link no 
 
 - **Dados pessoais** (nome, celular) e **Segurança** (alterar senha, Face ID).
 - **Limite mensal**, inteiro ou **dividido** entre cartão e restante (débito, Pix, dinheiro); pagar a fatura pela conta não conta no restante.
-- **Categorias**: criar, renomear, trocar a cor, reordenar e excluir (excluir uma em uso pede para onde mover os registros). Todo usuário começa com Comida, Transporte, Lazer, Mercado, Assinaturas e Outros; "Entrada", "Fatura" e "Transferência" são reservadas.
+- **Categorias**: criar, renomear, trocar a cor, reordenar e excluir (excluir uma em uso pede para onde mover os registros). Todo usuário começa com Comida, Transporte, Lazer, Mercado, Assinaturas e Outros; "Entrada", "Fatura" e "Transferência" são reservadas. Na lista, cada categoria com gasto no mês mostra **a porcentagem e o valor** dela nos gastos do mês, com uma barra na cor da categoria (mesma conta do Relatório). *(1.4.0)*
 - **Tema** escuro (padrão) ou claro, sincronizado com a web.
 - **Lembretes:**
   - **notificação** no celular 2 dias antes do vencimento de contas e faturas, às 9h, mais depósito das metas e "faturas fecharam" no dia 1º;

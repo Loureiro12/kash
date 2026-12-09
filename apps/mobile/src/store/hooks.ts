@@ -15,9 +15,19 @@ export function useCategories() {
 }
 
 /** Categorias com a contagem de uso (tela de gerenciar). */
+/**
+ * Categorias com o uso (lançamentos, contas fixas, parcelados) e a fatia dos gastos do mês atual
+ * (`share`: mesma conta do Relatório; null quando a categoria não teve gasto no mês).
+ */
 export function useCategoriesWithUsage() {
   const { categories, txs, bills, plans } = useKashStore(useShallow((s) => ({ categories: s.categories, txs: s.txs, bills: s.bills, plans: s.plans })));
-  return useMemo(() => categories.map((c) => ({ ...c, usage: categoryUsage(c.name, { txs, bills, plans }) })), [categories, txs, bills, plans]);
+  return useMemo(() => {
+    const slices = new Map(categoryBreakdown(txs, now()).map((sl) => [sl.name, sl]));
+    return categories.map((c) => {
+      const slice = slices.get(c.name);
+      return { ...c, usage: categoryUsage(c.name, { txs, bills, plans }), share: slice ? { amount: slice.amount, pct: slice.pct } : null };
+    });
+  }, [categories, txs, bills, plans]);
 }
 
 /** Gasto do mês em cartão (fatura do mês) e no restante (contas, sem pagamento de fatura) — prévia do limite dividido. */
