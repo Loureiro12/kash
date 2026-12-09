@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { activePlans, billSourceName, monthRecap, tagSummary, tagTotals, budgetSplit, categoryDetail, categoryColorMap, categoryUsage, billsSummary, budgetStatus, cardBills, cardDates, cardInvoices, cardUsage, categoryBreakdown, depositLabel, depositStatus, filterTxs, forecast, formatMoney, goalProgress, groupTxsByDay, invoiceView, monthDelta, monthIncome, monthlyHistory, monthSpent, monthTitle, onboardingStatus, openInvoices, periodReport, previousMonthsSpent, sourceOptions, topCategoryTip, totalBalance, totalSaved, txTotals, txView, txViews, upcomingBills, type ReportPeriod, type TxFilters } from '@kash/domain';
+import { activePlans, billSourceName, monthRecap, tagSummary, tagTotals, budgetSplit, categoryDetail, categoryColorMap, categoryUsage, billsSummary, budgetStatus, cardBills, cardDates, cardInvoices, cardUsage, categoryBreakdown, depositLabel, depositStatus, filterTxs, forecast, formatMoney, goalProgress, groupTxsByDay, invoiceView, monthDelta, monthIncome, monthlyHistory, monthSpent, monthTitle, nextDues, onboardingStatus, openInvoices, periodReport, previousMonthsSpent, sourceOptions, topCategoryTip, totalBalance, totalSaved, txTotals, txView, txViews, upcomingBills, type ReportPeriod, type TxFilters } from '@kash/domain';
 import { now } from '@/lib/clock';
 import { useKashStore } from './useKashStore';
 
@@ -214,4 +214,10 @@ export function useTagSummary(tag: string) {
 /** true enquanto a escrita do item (ex.: `bill:<id>`) não volta do servidor */
 export function usePending(key: string): boolean {
   return useKashStore((s) => Boolean(s.ui.pending[key]));
+}
+
+/** Próximos vencimentos (faturas abertas + contas fixas não pagas), os mais urgentes primeiro. */
+export function useNextDues(limit = 2) {
+  const { bills, invoices, cards } = useKashStore(useShallow((s) => ({ bills: s.bills, invoices: s.invoices, cards: s.cards })));
+  return useMemo(() => nextDues(bills, openInvoices(invoices).map((i) => invoiceView(i, cards)), now(), limit), [bills, invoices, cards, limit]);
 }

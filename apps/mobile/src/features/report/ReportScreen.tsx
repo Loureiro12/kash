@@ -2,13 +2,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Card, Icon, PageHeader, Pressable, ProgressBar, Screen, SegmentedControl, Text, useTheme } from '@/design-system';
-import { dayOffsetOf, formatBRL, type PeriodBar, type ReportPeriod } from '@kash/domain';
+import { dayOffsetOf, formatBRL, type BudgetPart, type PeriodBar, type ReportPeriod } from '@kash/domain';
 import { now } from '@/lib/clock';
-import { useMoney, usePeriodReport, useTagTotals } from '@/store';
+import { useForecast, useHomeSummary, useMoney, usePeriodReport, useTagTotals } from '@/store';
 import { DataGate } from '@/features/navigation/DataGate';
 import { TxRow } from '../transactions/TxRow';
 
-/** `?periodo=dia|semana|mes` (atalhos do Início) */
+/** `?periodo=dia|semana|mes` (links e notificações) */
 const FROM_PARAM: Record<string, ReportPeriod> = { dia: 'day', semana: 'week', mes: 'month' };
 const PERIODS: { value: ReportPeriod; label: string; testID: string }[] = [
   { value: 'day', label: 'Dia', testID: 'report-period-day' },
@@ -30,6 +30,10 @@ export function ReportScreen() {
   const [kind, setKind] = useState<ReportPeriod>(FROM_PARAM[params.periodo ?? ''] ?? 'month');
   const [offset, setOffset] = useState(0);
   const r = usePeriodReport(kind, offset);
+  // limite dividido (cartão × restante) e previsão: vieram do Início, valem para o mês atual
+  const split = useHomeSummary();
+  const nextMonth = useForecast()[0];
+  const showSplit = kind === 'month' && offset === 0 && !!split.card && !!split.rest;
 
   const changeKind = (next: ReportPeriod) => {
     setKind(next);
@@ -78,6 +82,12 @@ export function ReportScreen() {
               <Text variant="chip" color={r.budget.left < 0 || (r.budget.projected ?? 0) > r.budget.limit ? 'neg' : 'text'} testID="report-budget-message">
                 {r.budget.message}
               </Text>
+              {showSplit && split.card && split.rest ? (
+                <View style={{ gap: 10, marginTop: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line }} testID="report-budget-split">
+                  <BudgetPartRow label="Cartão" hint="fatura do mês" part={split.card} money={money} testID="report-budget-card-part" />
+                  <BudgetPartRow label="Restante" hint="débito, Pix, dinheiro" part={split.rest} money={money} testID="report-budget-rest-part" />
+                </View>
+              ) : null}
             </View>
           ) : null}
 
@@ -170,8 +180,21 @@ export function ReportScreen() {
           </>
         ) : null}
 
+        {/* previsão: o que já está comprometido nos próximos meses (contas fixas e parcelas) */}
+        <Pressable onPress={() => router.push('/forecast')} accessibilityRole="button" accessibilityLabel="Abrir previsão de gastos" testID="report-forecast" style={{ marginTop: 24 }}>
+          <Card padding={16} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="titleBold">Previsão de gastos</Text>
+              <Text variant="meta" color="muted" numberOfLines={1}>
+                {nextMonth ? `${nextMonth.name}: ${money(nextMonth.total)} já comprometidos` : 'Contas fixas e parcelas dos próximos meses'}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color={colors.muted} />
+          </Card>
+        </Pressable>
+
         {/* tags (viagens, eventos): fora das categorias */}
-        <Pressable onPress={() => router.push('/tags')} accessibilityRole="button" accessibilityLabel="Abrir tags e modo viagem" testID="report-tags" style={{ marginTop: 24 }}>
+        <Pressable onPress={() => router.push('/tags')} accessibilityRole="button" accessibilityLabel="Abrir tags e modo viagem" testID="report-tags" style={{ marginTop: 12 }}>
           <Card padding={16} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="titleBold">Tags e modo viagem</Text>
@@ -278,6 +301,28 @@ function Insight({ text, last, testID }: { text: string; last?: boolean; testID:
   return (
     <View style={{ paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.line }} testID={testID}>
       <Text variant="body">{text}</Text>
+    </View>
+  );
+}
+
+/** Uma das metas do limite dividido (cartão ou restante), dentro do resumo do mês. */
+function BudgetPartRow({ label, hint, part, money, testID }: { label: string; hint: string; part: BudgetPart; money: (v: number) => string; testID: string }) {
+  const over = part.status.left < 0;
+  return (
+    <View style={{ gap: 6 }} testID={testID} accessible accessibilityLabel={`${label}: ${money(part.spent)} de ${formatBRL(part.budget)}. ${part.status.message}`}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+        <Text variant="chipBold">
+          {label}{' '}
+          <Text variant="meta" color="muted">
+            {hint}
+          </Text>
+        </Text>
+        <Text variant="chip" color={over ? 'neg' : 'text'}>
+          {money(part.spent)} de {formatBRL(part.budget)}
+          {over ? ' · passou' : ''}
+        </Text>
+      </View>
+      <ProgressBar pct={part.status.pct} height={6} />
     </View>
   );
 }

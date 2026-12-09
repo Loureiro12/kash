@@ -1,6 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
-import { HomeScreen } from '@/features/home/HomeScreen';
 import { ReportScreen } from '@/features/report/ReportScreen';
 import { setClock } from '@/lib/clock';
 import { useKashStore } from '@/store';
@@ -94,15 +93,5 @@ describe('Relatório por período', () => {
     expect(screen.getByTestId('report-insight-empty')).toHaveTextContent('Nada lançado neste dia.');
     expect(screen.getByTestId('report-day-empty')).toBeOnTheScreen();
     expect(screen.getByTestId('report-prev')).toBeDisabled();
-  });
-});
-
-describe('Início: atalhos de hoje e da semana', () => {
-  it('mostram o gasto e abrem o relatório no período', async () => {
-    await renderWithTheme(<HomeScreen />);
-    expect(screen.getByTestId('home-report-day')).toHaveTextContent(/Hoje.*R\$ 85,00/);
-    expect(screen.getByTestId('home-report-week')).toHaveTextContent(/Esta semana.*R\$ 285,00/);
-    await press('home-report-week');
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/report', params: { periodo: 'semana' } });
   });
 });

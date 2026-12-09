@@ -18,35 +18,23 @@ export function HomeHeaderSkeleton() {
 }
 
 /**
- * Início enquanto o snapshot carrega: mesmos blocos e alturas da tela pronta (saldo, gastos do mês,
- * ações rápidas, próximas contas, previsão e últimos lançamentos), pra nada "pular" quando os dados chegam.
+ * Início enquanto o snapshot carrega: mesmos blocos e alturas da tela pronta (quanto dá pra gastar,
+ * saldo, próximas contas e últimos lançamentos), pra nada "pular" quando os dados chegam.
  */
 export function HomeSkeleton() {
   return (
     <View testID="home-skeleton" accessible accessibilityLabel="Carregando seus dados" accessibilityRole="progressbar">
-      {/* saldo total */}
-      <Skeleton height={136} radius={radii.cardXl} style={{ marginTop: 10 }} />
-      {/* gastos do mês */}
-      <Skeleton height={150} radius={radii.cardXl} style={{ marginTop: 12 }} />
-      {/* ações rápidas */}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} height={82} radius={radii.card} style={{ flex: 1 }} />
-        ))}
-      </View>
+      {/* quanto dá pra gastar no mês */}
+      <Skeleton height={150} radius={radii.cardXl} style={{ marginTop: 10 }} />
+      {/* saldo nas contas */}
+      <Skeleton height={60} radius={radii.cardLg} style={{ marginTop: 12 }} />
       {/* próximas contas */}
       <Skeleton width={140} height={18} radius={6} style={{ marginTop: 26 }} />
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, overflow: 'hidden' }}>
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} width={145} height={92} radius={radii.card} />
-        ))}
-      </View>
-      {/* previsão */}
-      <Skeleton height={70} radius={radii.card} style={{ marginTop: 14 }} />
+      <Skeleton height={128} radius={radii.cardLg} style={{ marginTop: 12 }} />
       {/* últimos lançamentos */}
       <Skeleton width={170} height={18} radius={6} style={{ marginTop: 26 }} />
       <View style={{ marginTop: 6 }}>
-        {[0, 1, 2, 3].map((i) => (
+        {[0, 1, 2].map((i) => (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
             <Skeleton width={40} height={40} radius={radii.icon} />
             <View style={{ flex: 1, gap: 6 }}>
