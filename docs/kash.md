@@ -57,7 +57,7 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
 - **Entrar com Apple e Google**: no iPhone, a folha nativa da Apple; o Google (e a Apple no Android) abre a janela segura do sistema. Quem entra só por Apple/Google vê "Você entra com …" em Segurança, no lugar de "Alterar senha".
 - **Esqueci a senha**: código enviado por e-mail (6 dígitos local, 8 em produção), digitado no app; a sessão de recuperação só permite criar a nova senha. Link `kash://reset-password` como atalho.
 - **Onboarding** (telas de apresentação antes do login).
-- **Boas-vindas** para conta nova: no app, 4 passos (tema claro ou escuro, contas com o saldo de hoje, cartão opcional e limite mensal); na web, 3 (sem o tema).
+- **Boas-vindas em 4 passos** para conta nova (app e web): tema claro ou escuro (muda na hora), contas com o saldo de hoje, cartão (opcional) e limite mensal.
 - **Card "Primeiros passos"** no Início: conta, 1º gasto, cartão, conta fixa e meta. Marca sozinho pelos dados, pode ser escondido e volta pelo Perfil. Estado compartilhado com a web.
 - **Face ID / Touch ID / digital**: liga em Perfil › Segurança depois de confirmar a biometria; o app abre trancado e pede de novo ao voltar de mais de 30 s em segundo plano. Preferência do aparelho, desligada no logout.
 - **Splash animada** e **esqueleto de carregamento** no Início enquanto os dados chegam (nunca mostra números de exemplo). Lançamentos, Relatório, Previsão e Categoria também esperam os dados. *(1.2.0)*
@@ -239,7 +239,7 @@ O app completo no navegador, mesma conta e mesmas regras:
 | Rota | Tela |
 |---|---|
 | `/entrar`, `/criar-conta`, `/esqueci-senha` | login (inclusive Apple e Google), cadastro e recuperação por código |
-| `/app/boas-vindas` | primeiro acesso em 3 passos |
+| `/app/boas-vindas` | primeiro acesso em 4 passos (tema, contas, cartão, limite) |
 | `/app` | Início com Primeiros passos, saldo, gastos × limite, mini-previsão, lançamentos, próximas contas e metas |
 | `/app/lancamentos` | lista por mês com busca e filtros |
 | `/app/cartoes` | cartões, fatura e pagar fatura, parcelas, recorrentes |

@@ -91,12 +91,27 @@ test.describe('Kash web — com o Supabase local', () => {
     await page.getByTestId('signup-terms').check();
     await page.getByTestId('signup-submit').click();
 
-    // passo 1: conta (pelo mesmo modal do app)
+    // passo 1: tema (muda na hora e fica salvo; volta pro escuro no fim)
     await expect(page).toHaveURL(/\/app\/boas-vindas$/);
     await expect(page.getByText('Boas-vindas, Bia!')).toBeVisible();
-    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 1 de 3');
+    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 1 de 4');
     await expect(page.getByTestId('sidebar')).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'Tema escuro' })).toBeChecked();
     expect(await seriousA11y(page)).toEqual([]);
+    const light = profileSaved(page);
+    await page.getByTestId('welcome-theme-light').click();
+    await expect(page.getByRole('radio', { name: 'Tema claro' })).toBeChecked();
+    await expect(page.locator('.kash-app').first()).toHaveAttribute('data-theme', 'light');
+    await light;
+    expect(await seriousA11y(page)).toEqual([]);
+    const dark = profileSaved(page);
+    await page.getByTestId('welcome-theme-dark').click();
+    await expect(page.locator('.kash-app').first()).toHaveAttribute('data-theme', 'dark');
+    await dark;
+    await page.getByTestId('welcome-next').click();
+
+    // passo 2: conta (pelo mesmo modal do app)
+    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 2 de 4');
     await page.getByTestId('welcome-add-account').click();
     await page.getByTestId('add-account-name').fill('Corrente');
     await page.getByTestId('add-account-balance').pressSequentially('150000');
@@ -104,12 +119,12 @@ test.describe('Kash web — com o Supabase local', () => {
     await expect(page.getByTestId('welcome-accounts')).toContainText('R$ 1.500,00');
     await page.getByTestId('welcome-next').click();
 
-    // passo 2: não usa cartão
-    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 2 de 3');
+    // passo 3: não usa cartão
+    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 3 de 4');
     await page.getByRole('button', { name: 'Não uso cartão' }).click();
 
-    // passo 3: limite mensal
-    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 3 de 3');
+    // passo 4: limite mensal
+    await expect(page.getByTestId('welcome-step')).toHaveText('Passo 4 de 4');
     await page.getByTestId('welcome-budget-3000').click();
     await expect(page.getByTestId('welcome-budget')).toHaveValue('R$ 3.000,00');
     await page.getByTestId('welcome-finish').click();

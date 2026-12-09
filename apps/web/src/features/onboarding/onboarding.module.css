@@ -98,6 +98,97 @@
   letter-spacing: -0.03em;
 }
 
+/* passo do tema: duas opções lado a lado com miniatura */
+.themes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.themeOption {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--r-card-sm);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.themeOption[data-selected='true'] {
+  border-color: var(--accent);
+}
+.themeOption:has(input:focus-visible) {
+  outline: 2px solid var(--accentText);
+  outline-offset: 2px;
+}
+.preview {
+  height: 140px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.previewLine {
+  height: 8px;
+  width: 45%;
+  border-radius: var(--r-pill);
+  background: var(--muted);
+}
+.previewHero {
+  flex: 1;
+  border-radius: 11px;
+  background: var(--accent);
+  padding: 8px;
+  display: flex;
+  align-items: flex-end;
+}
+.previewHeroLine {
+  height: 8px;
+  width: 60%;
+  border-radius: var(--r-pill);
+  background: var(--onaccent);
+}
+.previewRow {
+  height: 28px;
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+}
+.previewRowLine {
+  height: 6px;
+  width: 70%;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+.themeLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.themeCheck {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+.themeOption[data-selected='true'] .themeCheck {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 /* card "Primeiros passos" no Início */
 .checklist {
   display: flex;
