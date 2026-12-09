@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Button, Card, CheckCircle, DashedButton, EmptyState, Pressable, Screen, SegmentedControl, Text, TileIcon, radii, useTheme } from '@/design-system';
+import { Button, Card, CheckCircle, DashedButton, EmptyState, IconButton, Pressable, Screen, SegmentedControl, Text, TileIcon, radii, useDialog, useTheme } from '@/design-system';
 import { DataGate } from '../navigation/DataGate';
-import { formatBRL, totalBalance } from '@kash/domain';
+import { canEditItem, formatBRL, totalBalance } from '@kash/domain';
 import { useBillsSummary, useBillsView, useKashStore, useMoney, usePending } from '@/store';
 import type { AccountsSegment } from '@/store';
 import { RecurringSuggestions } from './RecurringSuggestions';
@@ -146,8 +146,27 @@ type BillView = ReturnType<typeof useBillsView>[number];
 function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
   const toggle = useKashStore((s) => s.toggleBillPaid);
   const openEdit = useKashStore((s) => s.openEdit);
+  const removeBill = useKashStore((s) => s.removeBill);
+  const showToast = useKashStore((s) => s.showToast);
+  // conta pessoal da outra pessoa do casal: só ela altera (sem editar/excluir aqui)
+  const editable = useKashStore((s) => canEditItem(b, s.userId));
   const busy = usePending(`bill:${b.id}`);
+  const dialog = useDialog();
   const { colors } = useTheme();
+
+  const confirmDelete = async () => {
+    const ok = await dialog.confirm({
+      title: `Excluir “${b.name}”?`,
+      message: 'Ela some das próximas contas e da previsão. Pagamentos já registrados continuam nos lançamentos.',
+      icon: 'trash',
+      tone: 'danger',
+      confirmLabel: 'Excluir',
+      testID: 'bill-delete-dialog',
+    });
+    if (!ok) return;
+    removeBill(b.id);
+    showToast(`Conta fixa “${b.name}” excluída`);
+  };
   return (
     <Pressable
       onPress={() => toggle(b.id)}
@@ -159,7 +178,7 @@ function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
       accessibilityRole="checkbox"
       accessibilityState={{ checked: b.paid, busy }}
       accessibilityLabel={`${b.name}, ${b.paid ? 'paga' : `vence dia ${b.dueDay}`}${sourceName ? `, cobrada em ${sourceName}` : ''}`}
-      accessibilityHint="Toque marca como paga; toque longo edita"
+      accessibilityHint={editable ? 'Toque marca como paga; toque longo edita' : 'Toque marca como paga'}
     >
       <Card radius="card" padding={[14, 16]} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: busy ? 1 : b.paid ? 0.55 : 1 }}>
         <CheckCircle checked={b.paid} testID={`bill-${b.id}-check`} />
@@ -173,6 +192,12 @@ function BillRow({ view: { bill: b, sourceName } }: { view: BillView }) {
           </Text>
         </View>
         <Text variant="valueLg">{formatBRL(b.amount)}</Text>
+        {editable ? (
+          <View style={{ flexDirection: 'row', gap: 6, marginLeft: -4 }}>
+            <IconButton icon="edit" size={32} subtle onPress={() => openEdit({ kind: 'bill', id: b.id })} accessibilityLabel={`Editar ${b.name}`} testID={`bill-${b.id}-edit`} />
+            <IconButton icon="trash" size={32} subtle onPress={() => void confirmDelete()} accessibilityLabel={`Excluir ${b.name}`} testID={`bill-${b.id}-delete`} />
+          </View>
+        ) : null}
         {/* esperando o servidor: conteúdo esmaecido e o carregando no meio do card (o toque fica bloqueado) */}
         {busy ? (
           <View style={[StyleSheet.absoluteFill, styles.busy, { backgroundColor: colors.overlay }]} testID={`bill-${b.id}-loading`}>

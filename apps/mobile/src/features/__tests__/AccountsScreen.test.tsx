@@ -55,3 +55,40 @@ describe('Contas › Fixas: marcar como paga', () => {
     expect(screen.queryByTestId(`bill-${bill.id}-loading`)).toBeNull();
   });
 });
+
+describe('Contas › Fixas: editar e excluir', () => {
+  it('lápis abre a edição da conta fixa, sem marcar como paga', async () => {
+    const bill = useKashStore.getState().bills[0]!;
+    await renderWithTheme(<AccountsScreen />);
+    expect(screen.getByTestId(`bill-${bill.id}-edit`).props.accessibilityLabel).toBe(`Editar ${bill.name}`);
+    await fireEvent.press(screen.getByTestId(`bill-${bill.id}-edit`));
+    expect(useKashStore.getState().ui).toMatchObject({ sheet: 'addBill', editing: { kind: 'bill', id: bill.id } });
+    expect(mocked.payBill).not.toHaveBeenCalled();
+  });
+
+  it('lixeira pede confirmação; cancelar mantém, excluir remove no servidor e avisa', async () => {
+    const bill = useKashStore.getState().bills[0]!;
+    await renderWithTheme(<AccountsScreen />);
+    await fireEvent.press(screen.getByTestId(`bill-${bill.id}-delete`));
+    expect(screen.getByTestId('bill-delete-dialog-title')).toHaveTextContent(`Excluir “${bill.name}”?`);
+    await fireEvent.press(screen.getByTestId('bill-delete-dialog-cancel'));
+    await flush();
+    expect(useKashStore.getState().bills.some((b) => b.id === bill.id)).toBe(true);
+
+    await fireEvent.press(screen.getByTestId(`bill-${bill.id}-delete`));
+    await fireEvent.press(screen.getByTestId('bill-delete-dialog-confirm'));
+    await flush();
+    expect(useKashStore.getState().bills.some((b) => b.id === bill.id)).toBe(false);
+    expect(mocked.deleteBill).toHaveBeenCalledWith(expect.anything(), bill.id);
+    expect(useKashStore.getState().ui.toast).toBe(`Conta fixa “${bill.name}” excluída`);
+    expect(screen.queryByTestId(`bill-${bill.id}`)).toBeNull();
+  });
+
+  it('conta pessoal da outra pessoa do casal: sem editar nem excluir', async () => {
+    const bill = useKashStore.getState().bills[0]!;
+    useKashStore.setState((s) => ({ bills: s.bills.map((b) => (b.id === bill.id ? { ...b, ownerId: 'u-2', householdId: null } : b)) }));
+    await renderWithTheme(<AccountsScreen />);
+    expect(screen.queryByTestId(`bill-${bill.id}-edit`)).toBeNull();
+    expect(screen.queryByTestId(`bill-${bill.id}-delete`)).toBeNull();
+  });
+});

@@ -35,11 +35,11 @@ name: Gerenciar — editar e excluir conta, cartão, conta fixa e meta; estados 
 # total sem a carteira (85,00)
 - assertVisible: "R$ 4.140,50"
 
-# Conta fixa: segurar edita; renomear; excluir
+# Conta fixa: lápis edita; renomear; lixeira exclui (com confirmação)
 - tapOn:
     id: "seg-bills"
-- longPressOn:
-    id: "bill-b1000000-0000-4000-8000-000000000004"
+- tapOn:
+    id: "bill-b1000000-0000-4000-8000-000000000004-edit"
 - assertVisible: "Editar conta fixa"
 - tapOn:
     id: "add-bill-name"
@@ -50,11 +50,16 @@ name: Gerenciar — editar e excluir conta, cartão, conta fixa e meta; estados 
     id: "add-bill-save"
 - assertVisible: "Conta fixa atualizada"
 - assertVisible: 'Crossfit, vence dia 15.*'
-- longPressOn:
-    id: "bill-b1000000-0000-4000-8000-000000000004"
 - tapOn:
-    id: "add-bill-delete"
-- tapOn: "Excluir"
+    id: "bill-b1000000-0000-4000-8000-000000000004-delete"
+- assertVisible: "Excluir “Crossfit”?"
+- tapOn:
+    id: "bill-delete-dialog-cancel"
+- assertVisible: 'Crossfit, vence dia 15.*'
+- tapOn:
+    id: "bill-b1000000-0000-4000-8000-000000000004-delete"
+- tapOn:
+    id: "bill-delete-dialog-confirm"
 - assertVisible: "Conta fixa “Crossfit” excluída"
 - assertVisible: "1/4"
 
