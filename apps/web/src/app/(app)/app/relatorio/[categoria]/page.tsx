@@ -5,7 +5,7 @@ type Props = { params: Promise<{ categoria: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { categoria } = await params;
-  return { title: `${decodeURIComponent(categoria)} · Relatório` };
+  return { title: `${decodeURIComponent(categoria)} · Análise` };
 }
 
 export default async function Page({ params }: Props) {

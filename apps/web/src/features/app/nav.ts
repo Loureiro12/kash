@@ -45,7 +45,7 @@ export const NAV: NavItem[] = [
   { href: routes.accounts, label: 'Contas bancárias', icon: 'wallet', testID: 'nav-accounts' },
   { href: routes.bills, label: 'Contas fixas', icon: 'bills', testID: 'nav-bills' },
   { href: routes.goals, label: 'Metas', icon: 'goals', testID: 'nav-goals' },
-  { href: routes.report, label: 'Relatório', icon: 'report', testID: 'nav-report' },
+  { href: routes.report, label: 'Análise', icon: 'report', testID: 'nav-report' },
   { href: routes.forecast, label: 'Previsão', icon: 'forecast', testID: 'nav-forecast' },
 ];
 

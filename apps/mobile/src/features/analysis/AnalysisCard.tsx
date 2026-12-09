@@ -1,3 +1,4 @@
+import { analysisGeneratedLabel } from '@kash/domain';
 import type { FinanceAnalysis } from '@kash/supabase-client';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -17,17 +18,6 @@ const POINT: Record<FinanceAnalysis['points'][number]['kind'], { icon: IconName;
   attention: { icon: 'alert', label: 'Atenção' },
   tip: { icon: 'lightbulb', label: 'Dica' },
 };
-
-/** "hoje às 14:20" / "ontem às 9:05" / "em 12/11" */
-export function generatedLabel(iso: string, today: Date): string {
-  const d = new Date(iso);
-  const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const days = Math.round((startOf(today) - startOf(d)) / 86_400_000);
-  if (days <= 0) return `hoje às ${time}`;
-  if (days === 1) return `ontem às ${time}`;
-  return `em ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
 
 /**
  * Card da aba Análise: leitura do mês feita pela IA (status, resumo e de 3 a 5 pontos: o que vai bem,
@@ -102,7 +92,7 @@ export function AnalysisCard() {
       {loading ? null : a ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Text variant="micro" color="muted" style={{ flex: 1 }} testID="analysis-generated">
-            Gerada {generatedLabel(saved.generatedAt, now())} · IA pode errar: confira os números abaixo.
+            Gerada {analysisGeneratedLabel(saved.generatedAt, now())} · IA pode errar: confira os números abaixo.
           </Text>
           <Button label="Atualizar" variant="secondary" size="sm" onPress={() => void generate()} testID="analysis-refresh" accessibilityLabel="Atualizar a análise" />
         </View>

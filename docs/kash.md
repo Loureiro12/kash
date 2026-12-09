@@ -129,7 +129,7 @@ Navegação: barra de abas flutuante com **Início, Análise, Cartões, botão c
 
 ### 3.8 Análise (aba) e relatórios
 
-- **Aba Análise** *(1.4.0)*: substitui a tela Relatório (o caminho `/report` e as notificações `?periodo=` caem nela).
+- **Aba Análise** *(1.4.0)*: substitui a tela Relatório (o caminho `/report` e as notificações `?periodo=` caem nela). Na web, o item **Análise** do menu (`/app/relatorio`) tem o mesmo card da IA, com a análise salva no navegador (`kash-web-analysis.<userId>`) e o aceite em `kash-web-ai-consent`.
   - **Análise do mês pela IA** no topo: status (Indo bem / Atenção / Alerta), título, resumo com os números e de 3 a 5 pontos (positivo, atenção, dica). Só gera quando a pessoa toca em "Gerar análise", que vale como o aceite de envio do resumo à Anthropic (o mesmo do assistente). A última fica salva no aparelho (`kash.analysis.<userId>`), com "Atualizar".
   - Servidor: Edge Function `assistant` com `mode: 'analysis'`; o resumo é o mesmo do assistente (`buildAssistantContext`); a resposta vem em JSON (structured outputs, `ANALYSIS_SCHEMA`) e é conferida em `toAnalysis`. Limite de **6 por 24 h** (`ai_calls.purpose = 'analysis'`), separado das perguntas.
   - Abaixo, "Seus números": o relatório descrito a seguir.

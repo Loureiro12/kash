@@ -27,7 +27,7 @@ export function CategoryScreen({ category }: { category: string }) {
 
   return (
     <>
-      <PageHeader title={category} subtitle="Quanto você gastou nesta categoria, mês a mês, e onde." back={{ href: routes.report, label: 'Relatório' }} />
+      <PageHeader title={category} subtitle="Quanto você gastou nesta categoria, mês a mês, e onde." back={{ href: routes.report, label: 'Análise' }} />
       <div className={c.chips} role="radiogroup" aria-label="Categorias" data-testid="category-chips">
         {snap.categories.map((cat) => (
           <Chip key={cat.id} label={cat.name} dotColor={cat.color} selected={cat.name === category} onSelect={() => router.replace(routes.category(cat.name))} testID={`category-chip-${cat.name}`} />

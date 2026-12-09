@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
 import * as api from '@kash/supabase-client';
-import { generatedLabel } from '@/features/analysis/AnalysisCard';
 import { ReportScreen } from '@/features/report/ReportScreen';
 import { setClock } from '@/lib/clock';
 import { useKashStore } from '@/store';
@@ -105,11 +104,5 @@ describe('aba Análise', () => {
     mockParams = { periodo: 'semana' };
     await renderTab();
     expect(screen.getByTestId('report-period-week')).toBeSelected();
-  });
-
-  it('data da análise: hoje, ontem ou o dia', () => {
-    const today = new Date(2026, 10, 20, 12);
-    expect(generatedLabel(new Date(2026, 10, 20, 8, 3).toISOString(), today)).toBe('hoje às 8:03');
-    expect(generatedLabel(new Date(2026, 10, 12, 8).toISOString(), today)).toBe('em 12/11');
   });
 });

@@ -252,8 +252,13 @@ test.describe('Kash web — com o Supabase local', () => {
     await page.getByTestId('toast-action').click();
     await expect(page.getByRole('button', { name: /^Feira,/ })).toBeVisible();
 
-    // relatório por categoria
+    // Análise: card da IA no topo (não gera sozinho; gerar chama a IA de verdade e fica fora do E2E) e os números por categoria
     await open(page, '/app/relatorio');
+    await expect(page.getByRole('heading', { name: 'Análise', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('analysis-card')).toBeVisible();
+    await expect(page.getByTestId('analysis-consent')).toContainText('Anthropic');
+    await expect(page.getByTestId('analysis-generate')).toBeEnabled();
+    expect(await seriousA11y(page)).toEqual([]);
     await expect(page.getByTestId('report-cat-Lazer')).toContainText('R$ 400,00');
     await expect(page.getByTestId('report-cat-Mercado')).toContainText('R$ 80,00');
   });
@@ -388,7 +393,7 @@ test.describe('Kash web — com o Supabase local', () => {
     await expect(page.getByTestId('home-budget-card')).toContainText('de R$ 2.000,00');
   });
 
-  test('gastos por categoria: do Relatório para a categoria, mês a mês, e troca pelos chips', async ({ page }, info) => {
+  test('gastos por categoria: da Análise para a categoria, mês a mês, e troca pelos chips', async ({ page }, info) => {
     const email = await createUser(info, 'category');
     const db = createKashClient({ url: url!, anonKey: anon!, options: { auth: { persistSession: false } } });
     await signIn(db, { email, password: PASSWORD });

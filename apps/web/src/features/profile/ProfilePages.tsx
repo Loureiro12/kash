@@ -162,7 +162,7 @@ export function BudgetScreen() {
 
   return (
     <>
-      <PageHeader title="Limite mensal" subtitle="Quanto você quer gastar por mês, no máximo. O Kash usa esse valor no Início, no Relatório e na Previsão." back={backToProfile} />
+      <PageHeader title="Limite mensal" subtitle="Quanto você quer gastar por mês, no máximo. O Kash usa esse valor no Início, na Análise e na Previsão." back={backToProfile} />
       <form className={p.narrow} onSubmit={(e) => void onSubmit(e)} noValidate>
         <Card as="div" className={p.form}>
           <div className={p.splitRow}>

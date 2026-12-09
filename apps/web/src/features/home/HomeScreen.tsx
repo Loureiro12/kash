@@ -45,7 +45,7 @@ export function HomeScreen() {
           </div>
         </Card>
 
-        <CardLink href={routes.report} accent className={s.cardColLg} testID="home-budget-card" label={`Gastos do mês: ${money(v.spent)} de ${formatBRL(v.budget)}. Ver relatório`}>
+        <CardLink href={routes.report} accent className={s.cardColLg} testID="home-budget-card" label={`Gastos do mês: ${money(v.spent)} de ${formatBRL(v.budget)}. Ver a análise`}>
           <span className={s.accentHead}>
             <span>Gastos do mês</span>
             <span className={s.accentLink}>ver relatório →</span>

@@ -3,6 +3,7 @@ import type { KashSnapshot } from '@kash/supabase-client';
 import { describe, expect, it } from 'vitest';
 import { isActive, isNewTxShortcut, NAV, routes } from '@/features/app/nav';
 import { isValidEmail, passwordStrength, validateLogin, validateSignup } from '@/features/auth/validation';
+import { parseSavedAnalysis } from '@/kash/analysis';
 import { amountFromDigits, digitsFrom, maskedMoney } from '@/kash/money';
 import { buildNewTxRequest, buildTxUpdate } from '@/kash/transactions';
 import { billsView, cardsView, categoriesWithUsage, goalsView, homeView, reportView, transactionsView } from '@/kash/views';
@@ -129,7 +130,7 @@ describe('navegação e atalhos', () => {
     expect(isActive('/app', routes.home)).toBe(true);
     expect(isActive('/app/cartoes', routes.home)).toBe(false);
     expect(isActive('/app/perfil/dados', routes.profile)).toBe(true);
-    expect(NAV.map((n) => n.label)).toEqual(['Início', 'Lançamentos', 'Cartões', 'Contas bancárias', 'Contas fixas', 'Metas', 'Relatório', 'Previsão']);
+    expect(NAV.map((n) => n.label)).toEqual(['Início', 'Lançamentos', 'Cartões', 'Contas bancárias', 'Contas fixas', 'Metas', 'Análise', 'Previsão']);
   });
 
   it('N abre Lançar gasto, mas não enquanto digita ou com modificador', () => {
@@ -164,5 +165,15 @@ describe('formulários de entrada', () => {
     expect(Object.keys(validateSignup('L', 'x', '123', false))).toEqual(['name', 'email', 'password', 'terms']);
     expect(isValidEmail(' lara@kash.app ')).toBe(true);
     expect(passwordStrength('Senha123').label).toBe('Senha forte');
+  });
+});
+
+describe('análise do mês salva no navegador', () => {
+  const ok = { analysis: { status: 'good', title: 'Tudo certo', summary: 'Dentro do limite.', points: [{ kind: 'tip', text: 'Siga assim.' }] }, generatedAt: '2026-11-20T15:00:00.000Z' };
+  it('lê a salva e descarta o que estiver fora do formato', () => {
+    expect(parseSavedAnalysis(JSON.stringify(ok))?.analysis.title).toBe('Tudo certo');
+    expect(parseSavedAnalysis(null)).toBeNull();
+    expect(parseSavedAnalysis('{quebrado')).toBeNull();
+    expect(parseSavedAnalysis(JSON.stringify({ analysis: { title: 'x' }, generatedAt: 'y' }))).toBeNull();
   });
 });

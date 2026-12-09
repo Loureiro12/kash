@@ -8,10 +8,12 @@ import { reportView } from '@/kash/views';
 import { useMoney, useNow } from '@/features/app/hooks';
 import { routes } from '@/features/app/nav';
 import { PageHeader } from '@/features/app/PageHeader';
+import { AnalysisCard } from './AnalysisCard';
+import a from './analysis.module.css';
 import s from '@/features/app/screens.module.css';
 import r from './category.module.css';
 
-/** Relatório: gasto do mês, variação, 6 meses e por categoria. */
+/** Análise: no topo, a leitura do mês pela IA; abaixo, gasto do mês, variação, 6 meses e por categoria. */
 export function ReportScreen() {
   const snap = useKash();
   const now = useNow();
@@ -20,7 +22,9 @@ export function ReportScreen() {
 
   return (
     <>
-      <PageHeader title="Relatório" subtitle={`Gastos de ${v.monthName} por mês e por categoria.`} />
+      <PageHeader title="Análise" subtitle={`Seus números de ${v.monthName} e uma leitura da IA.`} />
+      <AnalysisCard />
+      <h2 className={a.section}>Seus números</h2>
       <div className={s.grid2}>
         <Card testID="report-month">
           <p className={s.label}>Gastos · {v.monthName}</p>
