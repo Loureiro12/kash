@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Avatar, Button, Card, Icon, ListRow, Pressable, Screen, Switch, Text, useTheme, type IconName } from '@/design-system';
+import { Avatar, Button, Card, Icon, ListRow, Pressable, Screen, Switch, Text, useDialog, useTheme, type IconName } from '@/design-system';
 import { activeTravelTag, formatBRL } from '@kash/domain';
 import { useAlertPrefs, useToggleAlertPref, useToggleBillReminder } from '@/features/notifications';
 import { APP_VERSION } from '@/lib/appVersion';
@@ -48,6 +48,18 @@ export function ProfileScreen() {
     showToast(on ? `Lembretes por e-mail ligados: chegam às 9h em ${user.email}` : 'Lembretes por e-mail desligados');
   };
   const logout = useKashStore((s) => s.logout);
+  const dialog = useDialog();
+  const confirmLogout = async () => {
+    const ok = await dialog.confirm({
+      title: 'Sair da conta?',
+      message: 'Seus dados continuam salvos. Para voltar, é só entrar de novo com o mesmo e-mail.',
+      icon: 'logout',
+      tone: 'danger',
+      confirmLabel: 'Sair',
+      testID: 'logout-dialog',
+    });
+    if (ok) await logout();
+  };
   const openSheet = useKashStore((s) => s.openSheet);
   const { exportData, exporting } = useExportData();
   // Analytics, Crashlytics e Performance: preferência do aparelho (ligada por padrão)
@@ -160,7 +172,7 @@ export function ProfileScreen() {
       </Group>
 
       <View style={{ marginTop: 24 }}>
-        <Button label="Sair da conta" variant="surface" size="md" onPress={() => void logout()} testID="profile-logout" />
+        <Button label="Sair da conta" variant="surface" size="md" onPress={() => void confirmLogout()} testID="profile-logout" />
       </View>
 
       {/* ações que apagam dados: separadas e explicadas */}
