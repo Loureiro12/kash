@@ -18,7 +18,8 @@ import {
   radii,
   useTheme,
 } from '@/design-system';
-import { formatBRL, type Card as CardModel } from '@kash/domain';
+import { formatBRL, monthKey, monthKeyName, type Card as CardModel, type CardsSummary } from '@kash/domain';
+import { now } from '@/lib/clock';
 import { useCardsOverview, useKashStore, useMoney } from '@/store';
 import { DataGate } from '../navigation/DataGate';
 import { TxRow } from '../transactions/TxRow';
@@ -30,7 +31,7 @@ export const gradientFor = (card: CardModel) => cardAppearance(card);
 export function CardsScreen() {
   const { colors } = useTheme();
   const money = useMoney();
-  const { list, selected, selectedTxs, selectedPlans, selectedBills, selectedInvoices } = useCardsOverview();
+  const { list, selected, selectedTxs, selectedPlans, selectedBills, selectedInvoices, summary } = useCardsOverview();
   const openPayInvoice = useKashStore((s) => s.openPayInvoice);
   const openInvoice = selectedInvoices.find((i) => !i.paid);
   const lastPaid = selectedInvoices.find((i) => i.paid);
@@ -45,7 +46,10 @@ export function CardsScreen() {
       {list.length === 0 ? (
         <EmptyState icon="card" title="Nenhum cartão ainda" description="Cadastre um cartão pra acompanhar a fatura, o limite e as parcelas." actionLabel="Adicionar cartão" onAction={() => openSheet('addCard')} testID="cards-empty-state" />
       ) : (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, marginRight: -20, marginLeft: -5 }} contentContainerStyle={{ gap: 12, paddingRight: 20, paddingLeft: 5, paddingVertical: 5 }}>
+      <>
+      {/* todos os cartões juntos: com 2 ou mais, o total do mês e a parte de cada um, de relance */}
+      {list.length >= 2 ? <AllCardsSummary summary={summary} cards={list.map((c) => c.card)} selectedId={selected?.card.id ?? null} onSelect={selectCard} money={money} /> : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: list.length >= 2 ? 16 : 6, marginRight: -20, marginLeft: -5 }} contentContainerStyle={{ gap: 12, paddingRight: 20, paddingLeft: 5, paddingVertical: 5 }}>
         {list.map(({ card, usage, dates }) => (
           <SelectableCard key={card.id} selected={selected?.card.id === card.id} onPress={() => selectCard(card.id)} testID={`card-${card.id}`}>
             <CreditCardFace
@@ -73,6 +77,7 @@ export function CardsScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+      </>
       )}
       {list.length > 0 ? (
         <Button
@@ -235,5 +240,83 @@ function SelectableCard({ selected, onPress, testID, children }: { selected: boo
         {children}
       </Animated.View>
     </Pressable>
+  );
+}
+
+/**
+ * Resumo de todos os cartões: quanto saiu no mês somando todos, uma barra dividida na cor de cada
+ * cartão, a lista (valor e %, toque seleciona o cartão) e o limite usado somado.
+ */
+function AllCardsSummary({ summary, cards, selectedId, onSelect, money }: { summary: CardsSummary; cards: CardModel[]; selectedId: string | null; onSelect: (id: string) => void; money: (v: number) => string }) {
+  const { colors } = useTheme();
+  const colorOf = (id: string) => {
+    const card = cards.find((c) => c.id === id);
+    return card ? gradientFor(card).colors[0] : colors.muted;
+  };
+  const month = monthKeyName(monthKey(now()));
+  const spent = summary.parts.filter((p) => p.amount > 0);
+  return (
+    <Card padding={[18, 20]} style={{ marginTop: 6, gap: 12 }} testID="cards-summary">
+      <View style={{ gap: 2 }}>
+        <Text variant="metaMedium" color="muted">
+          Todos os cartões · {month}
+        </Text>
+        <Text variant="amountLarge" testID="cards-summary-total">
+          {money(summary.total)}
+        </Text>
+      </View>
+
+      {spent.length > 0 ? (
+        <View style={{ flexDirection: 'row', height: 10, borderRadius: 99, overflow: 'hidden', gap: 2, backgroundColor: colors.surface2 }} testID="cards-summary-bar">
+          {spent.map((p) => (
+            <View key={p.cardId} style={{ flex: p.amount, backgroundColor: colorOf(p.cardId) }} />
+          ))}
+        </View>
+      ) : (
+        <Text variant="meta" color="muted" testID="cards-summary-empty">
+          Nenhum gasto no cartão em {month} ainda.
+        </Text>
+      )}
+
+      <View>
+        {summary.parts.map((p, i) => (
+          <Pressable
+            key={p.cardId}
+            onPress={() => onSelect(p.cardId)}
+            testID={`cards-summary-${p.cardId}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected: p.cardId === selectedId }}
+            accessibilityLabel={`${p.name}: ${money(p.amount)}${p.amount > 0 ? `, ${p.pct}% do total` : ''}. Ver este cartão`}
+            pressedOpacity={0.6}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.line }}
+          >
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colorOf(p.cardId), borderWidth: 1, borderColor: colors.line }} />
+            <Text variant={p.cardId === selectedId ? 'titleBold' : 'title'} numberOfLines={1} style={{ flex: 1 }}>
+              {p.name}
+            </Text>
+            {p.amount > 0 ? (
+              <Text variant="meta" color="muted">
+                {p.pct}%
+              </Text>
+            ) : null}
+            <Text variant="value" style={{ minWidth: 92, textAlign: 'right' }}>
+              {money(p.amount)}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={{ gap: 6 }}>
+        <ProgressBar pct={Math.min(100, summary.limitPct)} height={6} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+          <Text variant="meta" color="muted" testID="cards-summary-limit">
+            {summary.limitPct}% do limite somado
+          </Text>
+          <Text variant="meta" color="muted">
+            Disponível <Text variant="value">{money(summary.available)}</Text>
+          </Text>
+        </View>
+      </View>
+    </Card>
   );
 }

@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { activePlans, billSourceName, monthRecap, tagSummary, tagTotals, budgetSplit, categoryDetail, categoryColorMap, categoryUsage, billsSummary, budgetStatus, cardBills, cardDates, cardInvoices, cardUsage, categoryBreakdown, depositLabel, depositStatus, filterTxs, forecast, formatMoney, goalProgress, groupTxsByDay, invoiceView, monthDelta, monthIncome, monthlyHistory, monthSpent, monthTitle, nextDues, onboardingStatus, openInvoices, periodReport, previousMonthsSpent, sourceOptions, topCategoryTip, totalBalance, totalSaved, txTotals, txView, txViews, upcomingBills, type ReportPeriod, type TxFilters } from '@kash/domain';
+import { activePlans, billSourceName, monthRecap, tagSummary, tagTotals, budgetSplit, categoryDetail, categoryColorMap, categoryUsage, billsSummary, budgetStatus, cardBills, cardDates, cardInvoices, cardUsage, cardsSummary, categoryBreakdown, depositLabel, depositStatus, filterTxs, forecast, formatMoney, goalProgress, groupTxsByDay, invoiceView, monthDelta, monthIncome, monthlyHistory, monthSpent, monthTitle, nextDues, onboardingStatus, openInvoices, periodReport, previousMonthsSpent, sourceOptions, topCategoryTip, totalBalance, totalSaved, txTotals, txView, txViews, upcomingBills, type ReportPeriod, type TxFilters } from '@kash/domain';
 import { now } from '@/lib/clock';
 import { useKashStore } from './useKashStore';
 
@@ -113,7 +113,9 @@ export function useCardsOverview() {
     const selectedPlans = selected ? activePlans(plans, selected.card.id, today) : [];
     const selectedBills = selected ? cardBills(bills, selected.card.id) : [];
     const selectedInvoices = selected ? cardInvoices(invoices, selected.card.id).map((i) => invoiceView(i, cards)) : [];
-    return { list, selected, selectedTxs, selectedPlans, selectedBills, selectedInvoices };
+    // todos os cartões juntos (resumo do topo da tela)
+    const summary = cardsSummary(cards, txs, today);
+    return { list, selected, selectedTxs, selectedPlans, selectedBills, selectedInvoices, summary };
   }, [cards, txs, plans, bills, invoices, accounts, selectedCardId, colors]);
 }
 

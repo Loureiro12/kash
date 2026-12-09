@@ -96,6 +96,7 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
 
 ### 3.4 Cartões de crédito
 
+- **Todos os cartões juntos** (com 2 ou mais): no topo da tela, o gasto do mês somando todos os cartões, uma barra dividida na cor de cada cartão, a lista com valor e % de cada um (toque seleciona o cartão) e o limite usado somado com o disponível. *(1.4.0)*
 - Cartões com **limite, fatura atual, disponível**, dia de fechamento e de vencimento.
 - **Cor do cartão**: 4 gradientes prontos ou cor personalizada (seletor completo, contraste do texto calculado).
 - **Fatura fechada** na virada de mês, com aviso e **Pagar fatura** debitando uma conta (o pagamento não conta como gasto).

@@ -5,10 +5,13 @@ name: Parcelamento — trocar de cartão leva o plano; excluir todas as parcelas
 - tapOn:
     id: "tab-cards"
     retryTapIfNoChange: true
-- extendedWaitUntil:
-    visible:
+# a parcela fica abaixo do resumo de todos os cartões: rola até ela
+- scrollUntilVisible:
+    element:
       id: "plan-b0000000-0000-4000-8000-000000000001"
+    direction: DOWN
     timeout: 10000
+    centerElement: true
 
 # Troca a parcela do "Celular novo" para o Cartão universitário
 - scrollUntilVisible:
@@ -73,6 +76,12 @@ name: Parcelamento — trocar de cartão leva o plano; excluir todas as parcelas
     id: "tab-home"
 - tapOn:
     id: "tab-cards"
+# a aba pode voltar rolada para baixo: sobe até a fileira de cartões
+- scrollUntilVisible:
+    element:
+      id: "card-c0000000-0000-4000-8000-000000000001"
+    direction: UP
+    centerElement: true
 - swipe:
     direction: LEFT
     from:

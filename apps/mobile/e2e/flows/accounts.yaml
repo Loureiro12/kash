@@ -89,7 +89,15 @@ name: Contas — bancárias, fixas e nova conta
     id: "bill-b1000000-0000-4000-8000-000000000002"
 - tapOn:
     id: "tab-cards"
-- assertVisible: "20%"
+# limite usado do cartão selecionado (abaixo do resumo de todos os cartões)
+- scrollUntilVisible:
+    element:
+      id: "cards-limit-pct"
+    direction: DOWN
+    centerElement: true
+- assertVisible:
+    id: "cards-limit-pct"
+    text: "20%"
 # a seção fica abaixo do card de fatura fechada; rola até o item em si
 - scrollUntilVisible:
     element:

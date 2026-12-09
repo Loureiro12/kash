@@ -10,8 +10,12 @@ tags: [critical]
     id: "home-invoice-e0000000-0000-4000-8000-000000000001"
 - assertVisible:
     id: "cards-screen"
-- assertVisible:
-    id: "cards-invoice-open"
+# a fatura fica abaixo do resumo de todos os cartões e da fileira de cartões
+- scrollUntilVisible:
+    element:
+      id: "cards-invoice-open"
+    direction: DOWN
+    centerElement: true
 - assertVisible: "R$ 1.240,30"
 - tapOn:
     id: "cards-invoice-pay"

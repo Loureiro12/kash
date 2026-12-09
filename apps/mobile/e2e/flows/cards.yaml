@@ -7,21 +7,49 @@ name: Cartões — selecionar e adicionar
 - assertVisible:
     id: "cards-screen"
 - assertVisible: "Toque num cartão pra ver a fatura."
-- assertVisible: "Limite usado"
+
+# Resumo de todos os cartões (2 cartões no seed): total do mês e a parte de cada um
+- assertVisible:
+    id: "cards-summary"
+- assertVisible: "Todos os cartões · .*"
+- assertVisible: "Cartão principal: R\\$ .*Ver este cartão"
+- assertVisible: "Cartão universitário: R\\$ .*Ver este cartão"
+
+# o detalhe do cartão selecionado fica abaixo do resumo e da fileira de cartões
+- scrollUntilVisible:
+    element: "Limite usado"
+    direction: DOWN
+    centerElement: true
 
 # Cartão principal selecionado por padrão
-- assertVisible: "Celular novo"
+- scrollUntilVisible:
+    element: "Celular novo"
+    direction: DOWN
+    centerElement: true
 
 # Seleciona o segundo cartão
+- scrollUntilVisible:
+    element:
+      id: "card-c0000000-0000-4000-8000-000000000001"
+    direction: UP
+    centerElement: true
 - swipe:
     direction: LEFT
     from:
       id: "card-c0000000-0000-4000-8000-000000000001"
 - tapOn:
     id: "card-c0000000-0000-4000-8000-000000000002"
-- assertVisible: "Tênis de corrida"
+- scrollUntilVisible:
+    element: "Tênis de corrida"
+    direction: DOWN
+    centerElement: true
 
 # Novo cartão
+- scrollUntilVisible:
+    element:
+      id: "card-c0000000-0000-4000-8000-000000000002"
+    direction: UP
+    centerElement: true
 - swipe:
     direction: LEFT
     from:
@@ -47,4 +75,7 @@ name: Cartões — selecionar e adicionar
     id: "add-card-save"
 - assertVisible: "Cartão “Cartão da facul” adicionado"
 # novo cartão fica selecionado e sem gastos
-- assertVisible: "Nenhum gasto nesse cartão ainda."
+- scrollUntilVisible:
+    element: "Nenhum gasto nesse cartão ainda."
+    direction: DOWN
+    centerElement: true

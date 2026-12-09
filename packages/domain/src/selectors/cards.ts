@@ -114,3 +114,39 @@ export function installmentSchedule(total: number, n: number, firstMonth: string
     finished,
   };
 }
+
+/** Um cartão no resumo de todos os cartões. */
+export interface CardsSummaryPart {
+  cardId: string;
+  name: string;
+  amount: number;
+  /** % do total gasto no cartão (0..100) */
+  pct: number;
+}
+
+export interface CardsSummary {
+  /** gasto do mês somando todos os cartões (mesma conta de `cardUsage`) */
+  total: number;
+  /** limite somado, disponível somado e % do limite usado */
+  limit: number;
+  available: number;
+  limitPct: number;
+  /** cada cartão, do que mais gastou ao que menos gastou */
+  parts: CardsSummaryPart[];
+}
+
+/** Gastos do mês em todos os cartões juntos: total, divisão por cartão e limite somado. */
+export function cardsSummary(cards: Card[], txs: Tx[], now: Date): CardsSummary {
+  const usages = cards.map((card) => ({ card, used: cardUsage(card, txs, now).used }));
+  const total = round2(usages.reduce((a, u) => a + u.used, 0));
+  const limit = round2(cards.reduce((a, c) => a + c.limit, 0));
+  return {
+    total,
+    limit,
+    available: round2(limit - total),
+    limitPct: limit > 0 ? Math.round((total / limit) * 100) : 0,
+    parts: usages
+      .map(({ card, used }) => ({ cardId: card.id, name: card.name, amount: used, pct: total > 0 ? Math.round((used / total) * 100) : 0 }))
+      .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name)),
+  };
+}

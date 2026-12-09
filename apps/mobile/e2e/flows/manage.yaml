@@ -61,6 +61,11 @@ name: Gerenciar — editar e excluir conta, cartão, conta fixa e meta; estados 
 # Cartão: botão Editar; renomear; excluir os dois → estado vazio com CTA
 - tapOn:
     id: "tab-cards"
+- scrollUntilVisible:
+    element:
+      id: "card-edit"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "card-edit"
 - assertVisible: "Editar cartão"
