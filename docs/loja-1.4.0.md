@@ -134,7 +134,7 @@ Revise antes de enviar, porque o assistente envia dados financeiros a um fornece
 
 ## Google Play (Android)
 
-No Android não há widget nem Siri, e o "Zerar meus dados" já saiu na 1.1.0: as notas abaixo não mencionam esses itens.
+No Android não há Siri (o widget com números existe, `KashSummary`), e o "Zerar meus dados" já saiu na 1.1.0: as notas abaixo não mencionam esses itens.
 
 ### Novidades da versão (até 500)
 
@@ -236,7 +236,7 @@ A versão 7 foi recusada porque o **telefone** (Perfil › Dados pessoais › Ce
 | Atividade no app › **Interações com o app** | Opcional | Análise |
 | Informações e desempenho do app › **Registros de falhas** | Opcional | Análise |
 | Informações e desempenho do app › **Diagnóstico** | Opcional | Análise |
-| IDs de dispositivo ou outros › **IDs de dispositivo ou outros** | Opcional | Análise |
+| IDs de dispositivo ou outros › **IDs de dispositivo ou outros** | Opcional | Funcionalidade do app (token de push), Análise |
 
 Por que cada um:
 - **Telefone, nome e e-mail:** Perfil › Dados pessoais e o login.
@@ -264,13 +264,13 @@ Use a mesma conta de demonstração das notas da Apple (e-mail e senha).
 - [x] Backend em produção: migração `20261022000000_bill_from_recurring` e função `assistant` com foto (publicados em 26/11).
 - [x] Backend em produção **antes do app**: migrações `20261023000000_tags_travel`, `20261024000000_debts` e `20261025000000_attachments` (bucket `receipts`), e a função `delete-account` (apaga os comprovantes).
 - [x] Migração `20261026000000_households` em produção antes do app (RLS nova: rodar `pnpm test:backend` contra o local antes).
-- [ ] **Push pelo servidor (conta compartilhada):** credenciais no EAS (conferido em 28/11: **iOS já tem** a chave de push `7D3ZQMXWQA`; **Android ainda não tem** a chave FCM V1). iOS: `eas credentials -p ios` › Push Notifications › criar ou usar uma chave APNs. Android: no Firebase do Kash, Configurações › Contas de serviço › gerar a chave JSON; depois `eas credentials -p android` › Google Service Account Key para FCM V1. Sem isso, o app registra o aparelho, mas os avisos não chegam.
+- [x] **Push pelo servidor (conta compartilhada):** credenciais no EAS (conferido em 01/12: **iOS** chave de push `7D3ZQMXWQA`; **Android** chave FCM V1 `firebase-adminsdk-fbsvc@kash-2e1a3`). iOS: `eas credentials -p ios` › Push Notifications › criar ou usar uma chave APNs. Android: no Firebase do Kash, Configurações › Contas de serviço › gerar a chave JSON; depois `eas credentials -p android` › Google Service Account Key para FCM V1. Sem isso, o app registra o aparelho, mas os avisos não chegam.
 - [ ] App Group `group.com.andreloureiro.kash` (widget com números): o primeiro `eas build -p ios` depois dele pode precisar ser interativo para o EAS registrar o grupo no app e na extensão do widget.
 - [x] `app.json` em **1.4.0** (a 1.3.0 foi aprovada com o build 17 e fechou: os builds 18 a 20 da 1.3.0 foram recusados no envio).
 
 **Builds e envio**
 - [ ] iOS: `cd apps/mobile && eas build -p ios --profile production --auto-submit`.
-- [ ] Android: `eas build -p android --profile production` e enviar o `.aab` à Play Console › Teste interno (o EAS ainda **não tem** a conta de serviço do Google Play, então o `--auto-submit` não funciona; dá para cadastrar em `eas credentials -p android` › Google Service Account Key for Play Store Submissions).
+- [ ] Android: `cd apps/mobile && eas build -p android --profile production` (versionCode 11, o EAS soma sozinho; o último no EAS é 10) e enviar o `.aab` à Play Console › Teste interno (o EAS ainda **não tem** a conta de serviço do Google Play, então o `--auto-submit` não funciona; dá para cadastrar em `eas credentials -p android` › Google Service Account Key for Play Store Submissions).
 - [ ] Testar no TestFlight e na faixa interna, com **dois aparelhos e duas contas** para a conta do casal:
   - conta do casal: convite pelo link, conta compartilhada, lançar num aparelho e receber o aviso no outro, visão "Só casal", pessoal só leitura, sair;
   - foto do comprovante com notas reais; comprovante anexado (ver, trocar, remover);
@@ -287,5 +287,5 @@ Use a mesma conta de demonstração das notas da Apple (e-mail e senha).
 - [ ] Conta do casal na revisão: criar uma **segunda conta de demonstração** já ligada à primeira (ex.: `dedeloureiro003+par@gmail.com`), ou avisar nas notas que ela é enviada a pedido.
 
 **Depois de publicado**
-- [ ] Renomear a seção "Próxima versão" do CHANGELOG para "1.3.0" e abrir uma nova.
+- [ ] Renomear a seção "Próxima versão" do CHANGELOG para "1.4.0" e abrir uma nova.
 - [ ] `pnpm demo:reset dedeloureiro003@gmail.com` de tempos em tempos para a demo não envelhecer.

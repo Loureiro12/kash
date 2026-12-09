@@ -11,6 +11,8 @@ Base: iOS 1.3.0 build 17 (commit `091a91c`, aprovado na App Store). A 1.3.0 fech
 
 - **Perfil na barra de baixo**: a barra agora é Início, Cartões, +, Contas e **Perfil** (com a inicial da pessoa). Antes, o Perfil só abria tocando no avatar do Início, e pouca gente descobria. Metas saiu da barra e abre pelo atalho "Metas" do Início (antes "Guardar") e pelo card do Perfil, com botão de voltar.
   - **Perfil reorganizado por assunto:** dados da pessoa (toque edita), atalhos grandes para **Metas** e **Conta do casal**, "Meu dinheiro" (limite, categorias, tags e modo viagem, importar, exportar), "Avisos", "App e segurança", "Ajuda", e no fim, separada e explicada, a "Zona de cuidado" (zerar e excluir).
+- **Correção (Android):** os botões do widget ("Lançar gasto", "Perguntar") e o link do convite do casal (`com.andreloureiro.kash://…`) não abriam o app: o Android só registrava o esquema `kash://`. O `app.json` agora declara os dois esquemas (no iOS o Expo já incluía o do bundle id).
+- **Correção (iOS):** o app fechava ao abrir quando compilado com o Xcode 27 (SDK do iOS 27), que exige o ciclo de vida por cena (UIScene). O plugin `plugins/withSceneLifecycle.js` liga a cena padrão do Expo no Info.plist e no AppDelegate. O build 21 (1.4.0) tem esse problema; use o 22 em diante.
 - **Correção:** ações enviadas ao servidor sem data escolhida usavam a data em UTC; entre 21h e meia-noite no Brasil iam com a data de amanhã. Agora usam a data local.
 - **Conta compartilhada do casal** (Perfil › Conta compartilhada):
   - **Convite:** código de 8 letras ou link `com.andreloureiro.kash://convite?codigo=…`, que vale 7 dias; até 2 pessoas.

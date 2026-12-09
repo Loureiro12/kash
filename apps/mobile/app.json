@@ -3,7 +3,7 @@
     "name": "Kash",
     "slug": "kash",
     "version": "1.4.0",
-    "scheme": "kash",
+    "scheme": ["kash", "com.andreloureiro.kash"],
     "orientation": "portrait",
     "icon": "./assets/brand/icon-1024.png",
     "userInterfaceStyle": "automatic",
@@ -34,17 +34,10 @@
           {
             "UTTypeIdentifier": "com.intuit.ofx",
             "UTTypeDescription": "Extrato OFX",
-            "UTTypeConformsTo": [
-              "public.data",
-              "public.text"
-            ],
+            "UTTypeConformsTo": ["public.data", "public.text"],
             "UTTypeTagSpecification": {
-              "public.filename-extension": [
-                "ofx"
-              ],
-              "public.mime-type": [
-                "application/x-ofx"
-              ]
+              "public.filename-extension": ["ofx"],
+              "public.mime-type": ["application/x-ofx"]
             }
           }
         ],
@@ -70,9 +63,7 @@
       "intentFilters": [
         {
           "action": "VIEW",
-          "category": [
-            "DEFAULT"
-          ],
+          "category": ["DEFAULT"],
           "data": [
             {
               "scheme": "content",
@@ -131,6 +122,7 @@
       "expo-sharing",
       "./plugins/withQuickAddIntents",
       "./plugins/withPortugueseRegion",
+      "./plugins/withSceneLifecycle",
       "@bacons/apple-targets",
       [
         "expo-local-authentication",
