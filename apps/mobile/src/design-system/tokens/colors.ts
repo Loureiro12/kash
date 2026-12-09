@@ -77,6 +77,10 @@ export const staticColors = {
   white: '#FFFFFF',
   /** trilho da barra dentro do card verde */
   trackOnAccent: 'rgba(11,12,14,0.18)',
+  /** card vermelho do Início (passou do limite), tema claro: um pouco mais escuro que `neg` para o texto branco ter 5,1:1 */
+  negCardLight: '#C63D29',
+  /** trilho da barra dentro do card vermelho, tema claro (texto branco) */
+  trackOnNegLight: 'rgba(255,255,255,0.3)',
   /** texto secundário e linhas sobre fundo ink (card da retrospectiva, igual nos dois temas) */
   inkMuted: 'rgba(243,244,240,0.62)',
   inkLine: 'rgba(243,244,240,0.12)',

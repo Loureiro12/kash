@@ -66,7 +66,7 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
 
 - **Simplificado na 1.4.0** para não abrir com uma parede de números: um destaque e o essencial. O detalhe foi para as telas próprias.
 - **Saudação** e botão de **ocultar valores** (vale no app e na web).
-- **Destaque "Pode gastar até o fim do mês"**: quanto ainda cabe no limite mensal, com a barra e "Gastou R$ X de R$ Y". Passou do limite: mostra quanto passou; sem limite: o gasto do mês. Toque abre o Relatório. *(1.4.0)*
+- **Destaque "Pode gastar até o fim do mês"**: quanto ainda cabe no limite mensal, com a barra e "Gastou R$ X de R$ Y". Passou do limite: o card fica **vermelho**, com alerta, quanto passou ("R$ X acima") e quantos dias faltam pro mês virar; sem limite: o gasto do mês. Toque abre o Relatório. *(1.4.0)*
 - **Saldo nas contas** numa linha; toque abre Contas › Bancárias. *(1.4.0)*
 - **Próximas contas**: as 2 mais urgentes, juntando faturas e contas fixas por data ("ver todas" abre Contas › Fixas). *(1.4.0)*
 - **Últimos 3 lançamentos** ("ver todos" abre a lista).

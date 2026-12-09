@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
 import { Avatar, Card, Icon, IconButton, Pressable, ProgressBar, Screen, SectionHeader, Text, layout, radii, staticColors, useTheme, type IconName } from '@/design-system';
-import { activeTravelTag, formatBRL, greetingFor, lastClosedMonth, tagSummary } from '@kash/domain';
+import { activeTravelTag, formatBRL, greetingFor, lastClosedMonth, overBudgetHint, tagSummary } from '@kash/domain';
 import { now } from '@/lib/clock';
 import { DATA_SOURCE } from '@/data/source';
 import { useHomeSummary, useKashStore, useMoney, useMonthRecap, useNextDues, useRecentTxs } from '@/store';
@@ -20,7 +20,7 @@ import { HomeHeaderSkeleton, HomeSkeleton } from './HomeSkeleton';
  */
 export function HomeScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const money = useMoney();
   const user = useKashStore((s) => s.user);
   const hideValues = useKashStore((s) => s.settings.hideValues);
@@ -69,6 +69,9 @@ export function HomeScreen() {
   const { budget, spent, budgetStatus } = summary;
   const hasBudget = budget > 0;
   const over = hasBudget && budgetStatus.left < 0;
+  // texto do card: tinta escura no verde e no vermelho do tema escuro (7,7:1); branco no vermelho do tema claro (5,1:1)
+  const ink = over && !isDark ? staticColors.white : staticColors.ink;
+  const track = over && !isDark ? staticColors.trackOnNegLight : staticColors.trackOnAccent;
 
   return (
     <View style={{ flex: 1 }}>
@@ -77,27 +80,41 @@ export function HomeScreen() {
       <ChecklistCard />
       <ViewScopeChip />
 
-      {/* Destaque: quanto ainda dá pra gastar no mês (o detalhe fica no Relatório) */}
+      {/* Destaque: quanto ainda dá pra gastar no mês (o detalhe fica no Relatório).
+          Passou do limite: o card fica vermelho, com aviso, quanto passou e quantos dias faltam pro mês virar. */}
       <Card
         variant="accent"
         radius="cardXl"
         padding={[22, 20]}
         onPress={() => router.push('/report')}
-        style={{ marginTop: 10, gap: 6 }}
+        style={[{ marginTop: 10, gap: 6 }, over ? { backgroundColor: isDark ? colors.neg : staticColors.negCardLight } : null]}
         testID="home-budget-card"
       >
-        <Text variant="metaMedium" color={staticColors.ink} opacity={0.75} testID="home-left-label">
-          {!hasBudget ? 'Gastos do mês' : over ? 'Passou do limite do mês' : 'Pode gastar até o fim do mês'}
-        </Text>
-        <Text variant="balance" color={staticColors.ink} numberOfLines={1} adjustsFontSizeToFit testID="home-left">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {over ? (
+            <View testID="home-over-icon">
+              <Icon name="alert" size={15} color={ink} />
+            </View>
+          ) : null}
+          <Text variant="metaMedium" color={ink} opacity={over ? 1 : 0.75} testID="home-left-label">
+            {!hasBudget ? 'Gastos do mês' : over ? 'Você passou do limite do mês' : 'Pode gastar até o fim do mês'}
+          </Text>
+        </View>
+        <Text variant="balance" color={ink} numberOfLines={1} adjustsFontSizeToFit testID="home-left">
           {money(hasBudget ? Math.abs(budgetStatus.left) : spent)}
+          {over ? <Text variant="titleLg" color={ink}> acima</Text> : null}
         </Text>
-        {hasBudget ? <ProgressBar pct={budgetStatus.pct} height={8} trackColor={staticColors.trackOnAccent} fillColor={staticColors.ink} style={{ marginTop: 8 }} /> : null}
+        {over ? (
+          <Text variant="chip" color={ink} testID="home-over-hint">
+            {overBudgetHint(now())}
+          </Text>
+        ) : null}
+        {hasBudget ? <ProgressBar pct={budgetStatus.pct} height={8} trackColor={track} fillColor={ink} style={{ marginTop: 8 }} /> : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
-          <Text variant="chip" color={staticColors.ink} style={{ flex: 1 }} numberOfLines={1} testID="home-month-spent">
+          <Text variant="chip" color={ink} style={{ flex: 1 }} numberOfLines={1} testID="home-month-spent">
             {hasBudget ? `Gastou ${money(spent)} de ${formatBRL(budget)}` : 'Sem limite mensal definido'}
           </Text>
-          <Text variant="chip" color={staticColors.ink} opacity={0.75}>
+          <Text variant="chip" color={ink} opacity={0.75}>
             relatório →
           </Text>
         </View>

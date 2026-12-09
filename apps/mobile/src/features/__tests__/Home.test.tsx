@@ -49,11 +49,21 @@ describe('Início simplificado', () => {
     expect(mockPush).toHaveBeenCalledWith('/report');
   });
 
-  it('passou do limite: mostra quanto passou', async () => {
+  it('passou do limite: card de alerta com quanto passou e quantos dias faltam pro mês virar', async () => {
     useKashStore.setState((s) => ({ settings: { ...s.settings, monthlyBudget: 500 } }));
     await renderWithTheme(<HomeScreen />);
-    expect(screen.getByTestId('home-left-label')).toHaveTextContent('Passou do limite do mês');
-    expect(screen.getByTestId('home-left')).toHaveTextContent('R$ 100,00');
+    expect(screen.getByTestId('home-over-icon')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-left-label')).toHaveTextContent('Você passou do limite do mês');
+    expect(screen.getByTestId('home-left')).toHaveTextContent('R$ 100,00 acima');
+    // 20/11: faltam 10 dias
+    expect(screen.getByTestId('home-over-hint')).toHaveTextContent('Faltam 10 dias pro mês virar: segure o que não for essencial.');
+    expect(screen.getByTestId('home-month-spent')).toHaveTextContent('Gastou R$ 600,00 de R$ 500,00');
+  });
+
+  it('dentro do limite: nada de alerta', async () => {
+    await renderWithTheme(<HomeScreen />);
+    expect(screen.queryByTestId('home-over-icon')).toBeNull();
+    expect(screen.queryByTestId('home-over-hint')).toBeNull();
   });
 
   it('sem limite: mostra só o gasto do mês', async () => {

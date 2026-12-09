@@ -18,6 +18,17 @@ export function budgetStatus(spent: number, budget: number): BudgetStatus {
   return { pct, left, message };
 }
 
+/**
+ * Frase do Início quando o gasto passou do limite: quantos dias faltam pro mês virar.
+ * Último dia do mês: o mês novo começa amanhã.
+ */
+export function overBudgetHint(today: Date): string {
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const left = lastDay - today.getDate();
+  if (left <= 0) return 'Amanhã começa um mês novo, com o limite zerado.';
+  return `${left === 1 ? 'Falta 1 dia' : `Faltam ${left} dias`} pro mês virar: segure o que não for essencial.`;
+}
+
 export interface BudgetPart {
   budget: number;
   spent: number;
