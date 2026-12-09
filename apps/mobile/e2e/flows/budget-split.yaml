@@ -67,14 +67,17 @@ name: Limite dividido — cartão e restante, com as duas metas no Início
 - tapOn:
     id: "budget-save"
 - assertVisible: "Limite: R\\$ 1.300,00 no cartão \\+ R\\$ 500,00 no restante"
+# a divisão cartão × restante fica no Relatório (o Início mostra só quanto ainda dá pra gastar)
 - tapOn:
     id: "tab-home"
+- tapOn:
+    id: "home-budget-card"
 - extendedWaitUntil:
     visible:
-      id: "home-budget-split"
+      id: "report-budget-split"
     timeout: 8000
 - assertVisible:
-    id: "home-budget-card-part"
+    id: "report-budget-card-part"
 - assertVisible:
-    id: "home-budget-rest-part"
-- takeScreenshot: budget-split-home
+    id: "report-budget-rest-part"
+- takeScreenshot: budget-split-report

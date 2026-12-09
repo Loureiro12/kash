@@ -2,7 +2,7 @@ appId: ${APP_ID}
 name: Zerar meus dados — recomeça do zero com o mesmo login
 ---
 - runFlow: ../subflows/login.yaml
-- assertVisible: "R$ 4.225,50"
+- assertVisible: "Saldo nas contas.*R\\$ 4.225,50.*"
 
 - tapOn:
     id: "home-avatar"
@@ -34,4 +34,4 @@ name: Zerar meus dados — recomeça do zero com o mesmo login
     id: "welcome-skip"
 - assertVisible:
     id: "home-avatar"
-- assertNotVisible: "R$ 4.225,50"
+- assertNotVisible: "Saldo nas contas.*R\\$ 4.225,50.*"

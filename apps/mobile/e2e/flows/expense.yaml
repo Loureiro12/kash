@@ -41,21 +41,16 @@ tags: [smoke, critical]
     id: "expense-save"
 - assertVisible: "R$ 14,50 lançado em Comida"
 # saldo da conta corrente caiu de 2.340,50 → 2.326,00 (total 4.211,00)
-- assertVisible: "R$ 4.211,00"
+- assertVisible: "Saldo nas contas.*R\\$ 4.211,00.*"
 # a lista fica abaixo dos cards de relatório
 - scrollUntilVisible:
     element: 'Lanche na cantina, menos R\$ 14,50.*'
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "action-add-expense"
-    direction: UP
-    centerElement: true
 - waitForAnimationToEnd
 
-# 2) Gasto parcelado no cartão, pelo atalho da Início
+# 2) Gasto parcelado no cartão, pelo + da barra de baixo
 - tapOn:
-    id: "action-add-expense"
+    id: "tab-add"
 - assertVisible:
     id: "sheet-expense"
 # teclado numérico do sistema: os dígitos entram pelos centavos

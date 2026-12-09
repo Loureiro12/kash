@@ -12,16 +12,14 @@ name: Relatório, Previsão, Termos e Privacidade
 - assertVisible: "Por categoria"
 - assertVisible:
     id: "report-cat-Lazer"
-- tapOn:
-    id: "report-back"
 
-# Previsão: trocar mês selecionado
+# Previsão (pelo Relatório): trocar mês selecionado
 - scrollUntilVisible:
     element:
-      id: "home-forecast-card"
+      id: "report-forecast"
     direction: DOWN
 - tapOn:
-    id: "home-forecast-card"
+    id: "report-forecast"
 - assertVisible:
     id: "forecast-screen"
 - assertVisible: "Contas fixas R\\$ .*"

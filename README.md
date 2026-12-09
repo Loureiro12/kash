@@ -49,7 +49,7 @@
 ## Funcionalidades
 
 **Dinheiro do dia a dia**
-- Saldo total, entradas e saídas do mês, com opção de esconder os valores.
+- Início direto ao ponto: quanto ainda dá pra gastar no mês, saldo, próximas contas e últimos lançamentos, com opção de esconder os valores.
 - Limite mensal de gastos com barra de progresso e "quanto sobra pra fechar o mês no verde".
 - Lançamento de gasto ou entrada pelo botão central: valor no teclado numérico do sistema, categoria (sugerida pela descrição já usada), origem (cartão ou conta), descrição e data com calendário.
 - Lista completa de lançamentos por mês, com filtros, edição e exclusão com "Desfazer".

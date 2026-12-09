@@ -33,9 +33,9 @@ tags: [critical]
     id: "tab-home"
 - assertNotVisible:
     id: "home-invoice-e0000000-0000-4000-8000-000000000001"
-- assertVisible: "R$ 2.985,20"
-# gastos do mês não mudaram (o badge "saiu" fica fora de containers clicáveis)
-- assertVisible: "↓ R$ 671,30 saiu"
+- assertVisible: "Saldo nas contas.*R\\$ 2.985,20.*"
+# gastos do mês não mudaram (o card clicável junta os textos na descrição, no iOS)
+- assertVisible: ".*Gastou R\\$ 671,30 de .*"
 - scrollUntilVisible:
     element:
       text: 'Fatura Cartão principal.*'

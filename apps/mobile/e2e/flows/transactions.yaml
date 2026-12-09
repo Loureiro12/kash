@@ -33,7 +33,7 @@ tags: [critical]
     id: "expense-save"
 - assertVisible: "R$ 300,00 de entrada registrados"
 # saldo 4.225,50 + 300
-- assertVisible: "R$ 4.525,50"
+- assertVisible: "Saldo nas contas.*R\\$ 4.525,50.*"
 
 # 2) Editar um lançamento a partir da Início: Almoço no RU 14,50 → 145,00
 - scrollUntilVisible:

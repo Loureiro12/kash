@@ -7,17 +7,17 @@ tags: [smoke]
     id: "home-budget-card"
 - assertVisible: "Próximas contas"
 
-# Ocultar / mostrar valores
-- assertVisible: "R$ 4.225,50"
+# Ocultar / mostrar valores (o saldo fica numa linha clicável: o iOS junta os textos na descrição)
+- assertVisible: "Saldo nas contas.*R\\$ 4.225,50.*"
 - tapOn:
     id: "home-toggle-hide"
-- assertVisible: "R$ ••••"
-- assertNotVisible: "R$ 4.225,50"
+- assertVisible: "Saldo nas contas.*R\\$ ••••.*"
+- assertNotVisible: ".*R\\$ 4.225,50.*"
 - tapOn:
     id: "home-toggle-hide"
-- assertVisible: "R$ 4.225,50"
+- assertVisible: "Saldo nas contas.*R\\$ 4.225,50.*"
 
-# Card "Gastos do mês" abre o relatório
+# Card "Pode gastar" abre o relatório
 - tapOn:
     id: "home-budget-card"
 - assertVisible:
@@ -26,32 +26,33 @@ tags: [smoke]
 - scrollUntilVisible:
     element: "Por categoria"
     direction: DOWN
+# a previsão saiu do Início: abre pelo Relatório
+- scrollUntilVisible:
+    element:
+      id: "report-forecast"
+    direction: DOWN
+- tapOn:
+    id: "report-forecast"
+- assertVisible:
+    id: "forecast-screen"
+- tapOn:
+    id: "forecast-back"
 - tapOn:
     id: "report-back"
 - assertVisible:
     id: "home-screen"
 
-# Card de previsão abre a previsão
-- scrollUntilVisible:
-    element:
-      id: "home-forecast-card"
-    direction: DOWN
+# Saldo abre Contas › Bancárias
 - tapOn:
-    id: "home-forecast-card"
+    id: "home-balance-row"
 - assertVisible:
-    id: "forecast-screen"
+    id: "accounts-bank"
 - tapOn:
-    id: "forecast-back"
+    id: "tab-home"
 
-# Atalho "Contas fixas" abre a aba Contas no segmento Fixas
-- scrollUntilVisible:
-    element:
-      id: "action-bills"
-    direction: UP
-    centerElement: true
-- waitForAnimationToEnd
+# "ver todas" das próximas contas abre Contas › Fixas
 - tapOn:
-    id: "action-bills"
+    id: "home-bills-see-all"
 - assertVisible:
     id: "accounts-bills"
 - assertVisible: 'Toque pra marcar como paga.*'

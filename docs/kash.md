@@ -49,7 +49,7 @@ Mesma conta e mesmos dados no app e na web, com sincronização em tempo real.
 
 ## 3. Funcionalidades do app
 
-Navegação: barra de abas flutuante com **Início, Cartões, botão central "+" (lançar), Contas e Perfil** (com a inicial da pessoa) *(1.4.0)*. **Metas** abre pelo atalho "Metas" do Início e pelo card do Perfil. O Perfil é organizado por assunto: quem sou (toque edita os dados), atalhos grandes para Metas e Conta do casal, Meu dinheiro (limite, categorias, tags, importar, exportar), Avisos, App e segurança, Ajuda e, por último, a Zona de cuidado (zerar e excluir). As páginas internas abrem por cima, com botão de voltar.
+Navegação: barra de abas flutuante com **Início, Cartões, botão central "+" (lançar), Contas e Perfil** (com a inicial da pessoa) *(1.4.0)*. **Metas** abre pelo card do Perfil. O Perfil é organizado por assunto: quem sou (toque edita os dados), atalhos grandes para Metas e Conta do casal, Meu dinheiro (limite, categorias, tags, importar, exportar), Avisos, App e segurança, Ajuda e, por último, a Zona de cuidado (zerar e excluir). As páginas internas abrem por cima, com botão de voltar.
 
 ### 3.1 Conta, acesso e primeiro uso
 
@@ -64,10 +64,14 @@ Navegação: barra de abas flutuante com **Início, Cartões, botão central "+"
 
 ### 3.2 Início
 
-- **Saudação e saldo total** das contas, com botão de **ocultar valores** (vale no app e na web).
-- **Gastos do mês × limite mensal**, com barra e "Sobram R$ X pra fechar o mês no verde". Com o limite dividido, duas barras: cartão e restante.
-- **Atalhos "Hoje" e "Esta semana"**: quanto saiu e a comparação com o período anterior; abrem o relatório no período. *(1.2.0)*
-- **Ações rápidas**, **mini-previsão** dos próximos meses, **lançamentos recentes**, **próximas contas** (contas fixas e faturas fechadas a pagar) e **metas**.
+- **Simplificado na 1.4.0** para não abrir com uma parede de números: um destaque e o essencial. O detalhe foi para as telas próprias.
+- **Saudação** e botão de **ocultar valores** (vale no app e na web).
+- **Destaque "Pode gastar até o fim do mês"**: quanto ainda cabe no limite mensal, com a barra e "Gastou R$ X de R$ Y". Passou do limite: mostra quanto passou; sem limite: o gasto do mês. Toque abre o Relatório. *(1.4.0)*
+- **Saldo nas contas** numa linha; toque abre Contas › Bancárias. *(1.4.0)*
+- **Próximas contas**: as 2 mais urgentes, juntando faturas e contas fixas por data ("ver todas" abre Contas › Fixas). *(1.4.0)*
+- **Últimos 3 lançamentos** ("ver todos" abre a lista).
+- Faixas que aparecem só quando valem: modo viagem e retrospectiva do mês (primeiros 7 dias).
+- Saíram do Início na 1.4.0: hoje e esta semana, e a divisão cartão × restante (no **Relatório**, que agora também abre a **Previsão**); entradas e saídas do mês (Relatório); ações rápidas (o "+" da barra lança, Contas fixas fica em Contas e Metas no Perfil).
 - **Balão do Assistente Kash** no canto inferior direito. *(1.2.0)*
 
 ### 3.3 Lançamentos
