@@ -27,6 +27,8 @@ import {
   Sparkles,
   Camera,
   ScanText,
+  LogOut,
+  TriangleAlert,
 } from 'lucide-react-native';
 import React from 'react';
 
@@ -53,7 +55,9 @@ export type IconName =
   | 'send'
   | 'sparkles'
   | 'camera'
-  | 'scan';
+  | 'scan'
+  | 'logout'
+  | 'alert';
 
 const map = {
   home: Home,
@@ -79,6 +83,8 @@ const map = {
   sparkles: Sparkles,
   camera: Camera,
   scan: ScanText,
+  logout: LogOut,
+  alert: TriangleAlert,
 } as const;
 
 export interface IconProps {

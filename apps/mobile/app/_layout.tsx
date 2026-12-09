@@ -11,7 +11,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { QUERY_CACHE_BUSTER, queryClient, queryPersister } from '@/data/queryClient';
 import { installRemoteActions } from '@/data/remoteActions';
 import { installTelemetryEvents } from '@/data/telemetryEvents';
-import { darkColors, ThemeProvider, useTheme } from '@/design-system';
+import { darkColors, DialogProvider, ThemeProvider, useTheme } from '@/design-system';
 import { useAuthLinks } from '@/features/auth/useAuthLinks';
 import { AppLock } from '@/features/security/AppLock';
 import { useAutoLock } from '@/features/security/useBiometrics';
@@ -64,9 +64,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={{ persister: queryPersister, buster: QUERY_CACHE_BUSTER }}>
         <ThemeProvider mode={theme}>
-          <RootNavigator />
-          <AppLock ready={splashDone && authReady} />
-          {!splashDone || !authReady ? <AnimatedSplash onFinish={finishSplash} holdUntil={authReady} /> : null}
+          <DialogProvider>
+            <RootNavigator />
+            <AppLock ready={splashDone && authReady} />
+            {!splashDone || !authReady ? <AnimatedSplash onFinish={finishSplash} holdUntil={authReady} /> : null}
+          </DialogProvider>
         </ThemeProvider>
         </PersistQueryClientProvider>
       </SafeAreaProvider>

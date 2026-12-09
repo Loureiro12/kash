@@ -1,6 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-/** Sombras — tab bar e botão +. */
+/** Sombras — tab bar, botão +, toast e diálogo. */
 export const shadows = {
   tabBar: {
     shadowColor: '#000',
@@ -22,6 +22,13 @@ export const shadows = {
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
+  } satisfies ViewStyle,
+  dialog: {
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 30,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 16,
   } satisfies ViewStyle,
   knob: {
     shadowColor: '#000',

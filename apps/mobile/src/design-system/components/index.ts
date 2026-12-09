@@ -11,6 +11,7 @@ export * from './CreditCardFace';
 export * from './DashedButton';
 export * from './DateButton';
 export * from './DateStepper';
+export * from './Dialog';
 export * from './EmptyState';
 export * from './ErrorState';
 export * from './IconButton';
