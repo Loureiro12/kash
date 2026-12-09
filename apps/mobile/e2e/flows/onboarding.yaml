@@ -1,5 +1,5 @@
 appId: ${APP_ID}
-name: Primeiro acesso — criar conta, boas-vindas em 3 passos e primeiros passos no Início
+name: Primeiro acesso — criar conta, boas-vindas em 4 passos (tema, conta, cartão, limite) e primeiros passos no Início
 ---
 - runFlow: ../subflows/launch-fresh.yaml
 - tapOn:
@@ -19,15 +19,31 @@ name: Primeiro acesso — criar conta, boas-vindas em 3 passos e primeiros passo
 - inputText: "Senha123"
 - pressKey: Enter
 
-# passo 1: conta (pelo sheet de sempre)
+# passo 1: tema (aplica na hora; volta pro escuro pra não mudar os outros fluxos)
 - extendedWaitUntil:
     visible:
       id: "welcome-screen"
     timeout: 15000
 - assertVisible: "Boas-vindas, Bia!"
-- assertVisible: "Passo 1 de 3"
+- assertVisible: "Passo 1 de 4"
 - assertNotVisible:
     id: "tab-bar"
+- assertVisible: "Como você prefere o Kash?"
+- tapOn:
+    id: "welcome-theme-light"
+- assertVisible:
+    id: "welcome-theme-light"
+    selected: true
+- tapOn:
+    id: "welcome-theme-dark"
+- assertVisible:
+    id: "welcome-theme-dark"
+    selected: true
+- tapOn:
+    id: "welcome-next"
+
+# passo 2: conta (pelo sheet de sempre)
+- assertVisible: "Passo 2 de 4"
 - tapOn:
     id: "welcome-add-account"
 - assertVisible:
@@ -45,12 +61,12 @@ name: Primeiro acesso — criar conta, boas-vindas em 3 passos e primeiros passo
 - tapOn:
     id: "welcome-next"
 
-# passo 2: sem cartão
-- assertVisible: "Passo 2 de 3"
+# passo 3: sem cartão
+- assertVisible: "Passo 3 de 4"
 - tapOn: "Não uso cartão"
 
-# passo 3: limite
-- assertVisible: "Passo 3 de 3"
+# passo 4: limite
+- assertVisible: "Passo 4 de 4"
 - tapOn:
     id: "welcome-budget-3000"
 - tapOn:

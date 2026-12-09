@@ -36,10 +36,13 @@ beforeEach(() => {
 });
 
 describe('boas-vindas', () => {
-  it('3 passos: conta (pelo sheet do app), sem cartão e limite; concluir grava e volta ao Início', async () => {
+  it('4 passos: tema, conta (pelo sheet do app), sem cartão e limite; concluir grava e volta ao Início', async () => {
     await renderWithTheme(<WelcomeScreen />);
-    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 1 de 3');
+    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 1 de 4');
     expect(screen.getByText('Boas-vindas, Bia!')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('welcome-next'));
+
+    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 2 de 4');
     expect(screen.queryByTestId('welcome-next')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('welcome-add-account'));
@@ -48,15 +51,37 @@ describe('boas-vindas', () => {
     expect(screen.getByTestId('welcome-accounts')).toHaveTextContent(/Corrente.*R\$ 1\.500,00/);
 
     await fireEvent.press(screen.getByTestId('welcome-next'));
-    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 2 de 3');
+    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 3 de 4');
     await fireEvent.press(screen.getByText('Não uso cartão'));
-    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 3 de 3');
+    expect(screen.getByTestId('welcome-step')).toHaveTextContent('Passo 4 de 4');
 
     await fireEvent.press(screen.getByTestId('welcome-budget-3000'));
     await fireEvent.press(screen.getByTestId('welcome-finish'));
     expect(useKashStore.getState().settings).toMatchObject({ onboardingDone: true, monthlyBudget: 3000 });
     expect(useKashStore.getState().ui.toast).toBe('Tudo pronto, Bia! Agora lance seu primeiro gasto.');
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
+  });
+
+  it('passo 1: escolher o tema aplica na hora e vai para o servidor', async () => {
+    installRemoteActions();
+    useKashStore.getState().setTheme('dark');
+    await act(async () => {});
+    jest.clearAllMocks();
+    await renderWithTheme(<WelcomeScreen />);
+    expect(screen.getByTestId('welcome-theme-dark').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('welcome-theme-light').props.accessibilityState).toMatchObject({ selected: false });
+
+    await fireEvent.press(screen.getByTestId('welcome-theme-light'));
+    await act(async () => {});
+    expect(useKashStore.getState().settings.theme).toBe('light');
+    expect(screen.getByTestId('welcome-theme-light').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('welcome-theme-light').props.accessibilityLabel).toBe('Tema claro');
+    expect(mocked.updateSettings).toHaveBeenCalledWith(expect.anything(), { theme: 'light' });
+
+    // tocar no que já está escolhido não manda de novo
+    await fireEvent.press(screen.getByTestId('welcome-theme-light'));
+    await act(async () => {});
+    expect(mocked.updateSettings).toHaveBeenCalledTimes(1);
   });
 
   it('"Pular" conclui sem mudar o limite', async () => {
