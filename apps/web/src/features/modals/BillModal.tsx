@@ -60,6 +60,11 @@ export function BillModal({ id, onClose }: { id?: string; onClose: () => void })
       }
     >
       <form id="bill-form" className={m.body} onSubmit={(e) => void onSubmit(e)} noValidate>
+        {editing ? (
+          <p className={m.note} data-testid="add-bill-edit-hint">
+            As mudanças valem daqui pra frente: os pagamentos já lançados continuam como estão.
+          </p>
+        ) : null}
         <TextInput label="Nome" placeholder="ex.: Streaming de vídeo" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} testID="add-bill-name" />
         <div className={m.grid2}>
           <MoneyInput label="Valor" value={amount} onChangeValue={setAmount} testID="add-bill-amount" />

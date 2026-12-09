@@ -73,6 +73,11 @@ function AddBillForm({ visible, editingId, onClose }: { visible: boolean; editin
         </>
       }
     >
+      {editing ? (
+        <Text variant="meta" color="muted" testID="add-bill-edit-hint">
+          As mudanças valem daqui pra frente: os pagamentos já lançados continuam como estão.
+        </Text>
+      ) : null}
       <Text variant="metaMedium" color="muted">
         Cobrada em
       </Text>

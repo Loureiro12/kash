@@ -3,6 +3,7 @@ import React from 'react';
 import * as api from '@kash/supabase-client';
 import { __resetRemoteActionsForTests, installRemoteActions } from '@/data/remoteActions';
 import { AccountsScreen } from '@/features/accounts/AccountsScreen';
+import { AddBillSheet } from '@/features/accounts/AddBillSheet';
 import { setClock } from '@/lib/clock';
 import { useKashStore } from '@/store';
 import { renderWithTheme } from '@/test/render';
@@ -90,5 +91,33 @@ describe('Contas › Fixas: editar e excluir', () => {
     await renderWithTheme(<AccountsScreen />);
     expect(screen.queryByTestId(`bill-${bill.id}-edit`)).toBeNull();
     expect(screen.queryByTestId(`bill-${bill.id}-delete`)).toBeNull();
+  });
+});
+
+describe('Contas › Fixas: editar vale daqui pra frente', () => {
+  it('pagamentos já lançados não mudam; só a conta fixa vai para o servidor', async () => {
+    const bill = useKashStore.getState().bills.find((b) => !b.paid)!;
+    mocked.payBill.mockResolvedValueOnce('tx-pago' as never);
+    useKashStore.getState().toggleBillPaid(bill.id);
+    await flush();
+    const paidTx = useKashStore.getState().txs.find((t) => t.id === useKashStore.getState().bills.find((b) => b.id === bill.id)!.paidTxId)!;
+    expect(paidTx).toBeTruthy();
+    const txsBefore = JSON.stringify(useKashStore.getState().txs);
+
+    await renderWithTheme(
+      <>
+        <AccountsScreen />
+        <AddBillSheet />
+      </>,
+    );
+    await fireEvent.press(screen.getByTestId(`bill-${bill.id}-edit`));
+    expect(screen.getByTestId('add-bill-edit-hint')).toHaveTextContent(/pagamentos já lançados continuam como estão/);
+
+    useKashStore.getState().updateBill(bill.id, { name: 'Nome novo', amount: bill.amount + 50, dueDay: 3, category: 'Outros', sourceId: bill.sourceId });
+    await flush();
+    expect(JSON.stringify(useKashStore.getState().txs)).toBe(txsBefore);
+    expect(useKashStore.getState().bills.find((b) => b.id === bill.id)).toMatchObject({ name: 'Nome novo', amount: bill.amount + 50, paid: true, paidTxId: paidTx.id });
+    expect(mocked.updateBill).toHaveBeenCalledTimes(1);
+    expect(mocked.updateTransaction).not.toHaveBeenCalled();
   });
 });

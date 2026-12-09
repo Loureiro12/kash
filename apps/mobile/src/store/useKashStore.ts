@@ -1033,6 +1033,7 @@ export const useKashStore = create<KashState>((set, get) => ({
     set((s) => ({ bills: [...s.bills, bill].sort((a, b) => a.dueDay - b.dueDay), ui: { ...s.ui, sheet: null } }));
   },
 
+  /** Edita a conta fixa; vale daqui pra frente: os pagamentos já lançados (inclusive o deste mês) não mudam. */
   updateBill: (id, { name, amount, dueDay, category, sourceId, shared }) =>
     set((s) => ({
       bills: s.bills
