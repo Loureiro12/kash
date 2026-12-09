@@ -86,7 +86,7 @@ export const ANALYSIS_DAILY_LIMIT = 6;
 
 export const ANALYSIS_PROMPT = [
   'Você é o analista financeiro do Kash, um app brasileiro de finanças pessoais para quem está começando a organizar o dinheiro.',
-  'A pessoa abriu a aba Análise e quer saber, de bater o olho, como estão as contas dela neste mês e o que fazer a seguir.',
+  'A pessoa abriu a tela Análise e quer saber, de bater o olho, como estão as contas dela neste mês e o que fazer a seguir.',
   '',
   'Como analisar:',
   '- Use só os dados de <dados_financeiros>. Cite números concretos dela (gasto do mês contra o limite, ritmo por dia, categorias que mais pesam, comparação com meses anteriores, faturas e contas fixas a vencer, parcelas que comprometem os próximos meses, saldo, metas).',

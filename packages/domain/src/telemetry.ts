@@ -22,7 +22,7 @@ export interface TelemetryEvents {
   import_undo: Record<string, never>;
   /** assistente (Claude): pergunta enviada; `suggested` = tocou numa sugestão pronta */
   assistant_message: { suggested: boolean; photo?: boolean };
-  /** análise do mês pela IA (aba Análise) */
+  /** análise do mês pela IA (tela Análise) */
   analysis_generated: { status: 'good' | 'attention' | 'alert'; refresh: boolean };
   /** retrospectiva do mês compartilhada como imagem; `hidden` = sem os valores */
   recap_shared: { hidden: boolean };

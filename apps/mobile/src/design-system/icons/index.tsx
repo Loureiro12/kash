@@ -33,6 +33,7 @@ import {
   ThumbsUp,
   Lightbulb,
   RefreshCw,
+  List,
 } from 'lucide-react-native';
 import React from 'react';
 
@@ -65,7 +66,8 @@ export type IconName =
   | 'chart'
   | 'thumbs-up'
   | 'lightbulb'
-  | 'refresh';
+  | 'refresh'
+  | 'list';
 
 const map = {
   home: Home,
@@ -97,6 +99,7 @@ const map = {
   'thumbs-up': ThumbsUp,
   lightbulb: Lightbulb,
   refresh: RefreshCw,
+  list: List,
 } as const;
 
 export interface IconProps {

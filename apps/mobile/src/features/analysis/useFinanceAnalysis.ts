@@ -36,7 +36,7 @@ async function saveAnalysis(userId: string, saved: SavedAnalysis): Promise<void>
 }
 
 /**
- * Análise do mês feita pela IA (aba Análise). Não gera sozinha: a pessoa toca em "Gerar análise"
+ * Análise do mês feita pela IA (tela Análise). Não gera sozinha: a pessoa toca em "Gerar análise"
  * (que também vale como o aceite de envio do resumo à Anthropic, o mesmo do assistente). A última
  * fica salva no aparelho; "Atualizar" pede outra.
  */

@@ -86,7 +86,7 @@ export function HomeScreen() {
         variant="accent"
         radius="cardXl"
         padding={[22, 20]}
-        onPress={() => router.navigate('/analysis')}
+        onPress={() => router.push('/report')}
         style={[{ marginTop: 10, gap: 6 }, over ? { backgroundColor: isDark ? colors.neg : staticColors.negCardLight } : null]}
         testID="home-budget-card"
       >
@@ -124,6 +124,14 @@ export function HomeScreen() {
       <Card padding={[2, 0]} style={{ marginTop: 12 }}>
         <HomeRow title="Saldo nas contas" value={money(summary.totalBalance)} valueTestID="home-balance" onPress={() => goToAccounts('bank')} testID="home-balance-row" />
       </Card>
+
+      {/* Atalhos para as principais ferramentas */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }} testID="home-shortcuts">
+        <Shortcut label="Análise" icon="sparkles" hint="Seus números e a leitura da IA" accent onPress={() => router.push('/report')} testID="home-shortcut-analysis" />
+        <Shortcut label="Lançamentos" icon="list" hint="Todos os gastos e entradas, com busca" onPress={() => router.push('/transactions')} testID="home-shortcut-transactions" />
+        <Shortcut label="Metas" icon="target" hint="Quanto falta para cada meta" onPress={() => router.push('/goals')} testID="home-shortcut-goals" />
+        <Shortcut label="Previsão" icon="calendar" hint="Contas fixas e parcelas dos próximos meses" onPress={() => router.push('/forecast')} testID="home-shortcut-forecast" />
+      </View>
 
       {travelTag ? (
         <Pressable
@@ -235,6 +243,29 @@ function HomeRow({ icon, title, subtitle, alert, value, divider, onPress, testID
         {value}
       </Text>
       <Icon name="chevron-right" size={16} color={colors.muted} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
+/** Atalho do Início: ícone num quadrado e o nome embaixo (4 lado a lado). */
+function Shortcut({ label, icon, hint, accent, onPress, testID }: { label: string; icon: IconName; hint: string; accent?: boolean; onPress: () => void; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      haptic="selection"
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      style={{ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 4, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}
+    >
+      <View style={{ width: 38, height: 38, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: accent ? colors.posSoft : colors.surface2 }}>
+        <Icon name={icon} size={19} color={accent ? colors.accentText : colors.text} />
+      </View>
+      <Text variant="microSemibold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

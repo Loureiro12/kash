@@ -1,5 +1,5 @@
 /**
- * Análise do mês pela IA (aba Análise no app, Análise na web): quando a última foi gerada.
+ * Análise do mês pela IA (tela Análise, no app e na web): quando a última foi gerada.
  * "hoje às 14:20" / "ontem às 9:05" / "em 12/11".
  */
 export function analysisGeneratedLabel(iso: string, today: Date): string {

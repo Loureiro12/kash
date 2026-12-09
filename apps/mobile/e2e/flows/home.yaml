@@ -17,7 +17,7 @@ tags: [smoke]
     id: "home-toggle-hide"
 - assertVisible: "Saldo nas contas.*R\\$ 4.225,50.*"
 
-# Card "Pode gastar" abre a aba Análise
+# Card "Pode gastar" abre a Análise
 - tapOn:
     id: "home-budget-card"
 - assertVisible:
@@ -38,7 +38,7 @@ tags: [smoke]
 - tapOn:
     id: "forecast-back"
 - tapOn:
-    id: "tab-home"
+    id: "report-back"
 - assertVisible:
     id: "home-screen"
 

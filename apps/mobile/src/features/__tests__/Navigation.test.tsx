@@ -21,18 +21,11 @@ describe('barra de baixo', () => {
     await renderWithTheme(<FloatingTabBar />);
     for (const id of ['tab-home', 'tab-cards', 'tab-add', 'tab-accounts', 'tab-profile']) expect(screen.getByTestId(id)).toBeOnTheScreen();
     expect(screen.queryByTestId('tab-goals')).toBeNull();
+    // Análise abre pelos atalhos do Início, não pela barra
+    expect(screen.queryByTestId('tab-analysis')).toBeNull();
     expect(screen.getByTestId('tab-profile-avatar')).toHaveTextContent('L');
     await fireEvent.press(screen.getByTestId('tab-profile'));
     expect(mockRouter.navigate).toHaveBeenCalledWith('/profile');
-  });
-
-  it('aba Análise entre Início e Cartões: abre a tela e fica ativa nela', async () => {
-    mockPath = '/analysis';
-    await renderWithTheme(<FloatingTabBar />);
-    expect(screen.getByTestId('tab-analysis')).toBeSelected();
-    expect(screen.getByTestId('tab-analysis').props.accessibilityLabel).toBe('Análise');
-    await fireEvent.press(screen.getByTestId('tab-analysis'));
-    expect(mockRouter.navigate).toHaveBeenCalledWith('/analysis');
   });
 
   it('Perfil fica ativo também nas páginas internas dele', async () => {

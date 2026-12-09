@@ -20,7 +20,7 @@ const POINT: Record<FinanceAnalysis['points'][number]['kind'], { icon: IconName;
 };
 
 /**
- * Card da aba Análise: leitura do mês feita pela IA (status, resumo e de 3 a 5 pontos: o que vai bem,
+ * Card da tela Análise: leitura do mês feita pela IA (status, resumo e de 3 a 5 pontos: o que vai bem,
  * onde prestar atenção e dicas). Só gera quando a pessoa pede; a última fica salva no aparelho.
  */
 export function AnalysisCard() {

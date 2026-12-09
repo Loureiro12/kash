@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Card, Icon, PageHeader, Pressable, ProgressBar, Screen, ScreenTitle, SegmentedControl, Text, useTheme } from '@/design-system';
+import { Badge, Button, Card, Icon, PageHeader, Pressable, ProgressBar, Screen, SegmentedControl, Text, useTheme } from '@/design-system';
 import { dayOffsetOf, formatBRL, type BudgetPart, type PeriodBar, type ReportPeriod } from '@kash/domain';
 import { now } from '@/lib/clock';
 import { useForecast, useHomeSummary, useMoney, usePeriodReport, useTagTotals } from '@/store';
@@ -19,12 +19,11 @@ const PERIODS: { value: ReportPeriod; label: string; testID: string }[] = [
 const WORD: Record<ReportPeriod, string> = { day: 'dia', week: 'semana', month: 'mês' };
 
 /**
- * Aba Análise (antiga tela Relatório): no topo, a leitura do mês feita pela IA; abaixo, os gastos do
- * dia, da semana ou do mês. Total e comparação, ritmo contra o limite, gráfico (toque numa barra abre
- * o dia), como você está indo, por categoria e os maiores gastos. `mode="page"` é a versão empilhada,
- * com voltar e sem a IA (usada fora da aba).
+ * Análise (antiga tela Relatório; abre pelo atalho e pelo card do Início): no topo, a leitura do mês
+ * feita pela IA; abaixo, os gastos do dia, da semana ou do mês. Total e comparação, ritmo contra o
+ * limite, gráfico (toque numa barra abre o dia), como você está indo, por categoria e os maiores gastos.
  */
-export function ReportScreen({ mode = 'page' }: { mode?: 'tab' | 'page' }) {
+export function ReportScreen() {
   const router = useRouter();
   const money = useMoney();
   const tags = useTagTotals();
@@ -32,7 +31,7 @@ export function ReportScreen({ mode = 'page' }: { mode?: 'tab' | 'page' }) {
   const params = useLocalSearchParams<{ periodo?: string }>();
   const [kind, setKind] = useState<ReportPeriod>(FROM_PARAM[params.periodo ?? ''] ?? 'month');
   const [offset, setOffset] = useState(0);
-  // a aba fica montada: um link novo (`?periodo=semana`, de uma notificação) troca o período
+  // a tela pode já estar aberta: um link novo (`?periodo=semana`, de uma notificação) troca o período
   const fromParam = FROM_PARAM[params.periodo ?? ''];
   const [seenParam, setSeenParam] = useState(fromParam);
   if (fromParam !== seenParam) {
@@ -60,17 +59,12 @@ export function ReportScreen({ mode = 'page' }: { mode?: 'tab' | 'page' }) {
   const top = r.categories[0];
 
   return (
-    <Screen
-      testID="report-screen"
-      header={mode === 'tab' ? <ScreenTitle title="Análise" subtitle="Seus números e uma leitura da IA." testID="analysis-screen-title" /> : <PageHeader title="Relatório" onBack={() => router.back()} testID="report" />}
-    >
+    <Screen testID="report-screen" header={<PageHeader title="Análise" onBack={() => router.back()} testID="report" />}>
       <DataGate>
-        {mode === 'tab' ? <AnalysisCard /> : null}
-        {mode === 'tab' ? (
-          <Text variant="section" style={{ marginTop: 22 }} accessibilityRole="header">
-            Seus números
-          </Text>
-        ) : null}
+        <AnalysisCard />
+        <Text variant="section" style={{ marginTop: 22 }} accessibilityRole="header">
+          Seus números
+        </Text>
         <SegmentedControl value={kind} options={PERIODS} onChange={changeKind} testID="report-period" style={{ marginTop: 6 }} />
 
         <PeriodNav label={r.label} subtitle={r.subtitle} canBack={r.canGoBack} canForward={r.canGoForward} onBack={() => setOffset((o) => o - 1)} onForward={() => setOffset((o) => Math.min(0, o + 1))} onToday={r.isCurrent ? undefined : () => setOffset(0)} />

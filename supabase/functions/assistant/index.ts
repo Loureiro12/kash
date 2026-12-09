@@ -50,7 +50,7 @@ async function callModel(prompt: AssistantPrompt) {
   return { text, toolInputs, stopReason: message.stop_reason, usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens } };
 }
 
-/** análise da aba Análise: resposta em JSON (structured outputs), sem ferramentas nem conversa */
+/** análise da tela Análise: resposta em JSON (structured outputs), sem ferramentas nem conversa */
 async function callAnalysis(prompt: { system: string; context: string }) {
   const stream = anthropic!.beta.messages.stream({
     model,

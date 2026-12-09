@@ -60,7 +60,7 @@ export async function askAssistant(db: KashClient, input: { messages: AssistantT
   }
 }
 
-/** análise do mês feita pela IA (aba Análise); o servidor já confere o formato */
+/** análise do mês feita pela IA (tela Análise); o servidor já confere o formato */
 export interface FinanceAnalysis {
   status: 'good' | 'attention' | 'alert';
   title: string;

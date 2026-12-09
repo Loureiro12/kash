@@ -19,7 +19,7 @@ export function HomeHeaderSkeleton() {
 
 /**
  * Início enquanto o snapshot carrega: mesmos blocos e alturas da tela pronta (quanto dá pra gastar,
- * saldo, próximas contas e últimos lançamentos), pra nada "pular" quando os dados chegam.
+ * saldo, atalhos, próximas contas e últimos lançamentos), pra nada "pular" quando os dados chegam.
  */
 export function HomeSkeleton() {
   return (
@@ -28,6 +28,14 @@ export function HomeSkeleton() {
       <Skeleton height={150} radius={radii.cardXl} style={{ marginTop: 10 }} />
       {/* saldo nas contas */}
       <Skeleton height={60} radius={radii.cardLg} style={{ marginTop: 12 }} />
+      {/* atalhos */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={{ flex: 1 }}>
+            <Skeleton height={84} radius={radii.card} />
+          </View>
+        ))}
+      </View>
       {/* próximas contas */}
       <Skeleton width={140} height={18} radius={6} style={{ marginTop: 26 }} />
       <Skeleton height={128} radius={radii.cardLg} style={{ marginTop: 12 }} />

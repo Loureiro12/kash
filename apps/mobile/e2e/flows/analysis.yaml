@@ -1,25 +1,47 @@
 appId: ${APP_ID}
-name: Aba Análise — card da IA no topo (sem gerar sozinha) e os números abaixo
+name: Atalhos do Início (Análise, Lançamentos, Metas, Previsão) e a Análise com o card da IA
 ---
 - runFlow: ../subflows/login.yaml
+# atalhos embaixo do saldo
+- assertVisible:
+    id: "home-shortcuts"
 - tapOn:
-    id: "tab-analysis"
+    id: "home-shortcut-transactions"
+- assertVisible:
+    id: "transactions-screen"
+- tapOn:
+    id: "transactions-back"
+- tapOn:
+    id: "home-shortcut-goals"
+- assertVisible:
+    id: "goals-screen"
+- tapOn:
+    id: "goals-back"
+- tapOn:
+    id: "home-shortcut-forecast"
+- assertVisible:
+    id: "forecast-screen"
+- tapOn:
+    id: "forecast-back"
+
+# Análise: card da IA no topo (sem gerar sozinha) e os números abaixo
+# (gerar chama a IA de verdade: fica fora do E2E; coberto nos testes da tela e da Edge Function)
+- tapOn:
+    id: "home-shortcut-analysis"
 - assertVisible:
     id: "report-screen"
-- assertVisible:
-    id: "analysis-screen-title"
+- assertVisible: "Análise"
 - assertVisible:
     id: "analysis-card"
-# primeira vez: explica o envio à Anthropic e só gera quando a pessoa pede
-# (gerar chama a IA de verdade: fica fora do E2E; coberto nos testes da tela e da Edge Function)
 - assertVisible:
     id: "analysis-consent"
 - assertVisible:
     id: "analysis-generate"
-- assertVisible:
-    id: "tab-analysis"
-    selected: true
 - scrollUntilVisible:
     element: "Por categoria"
     direction: DOWN
-- takeScreenshot: analysis-tab
+- takeScreenshot: analysis-page
+- tapOn:
+    id: "report-back"
+- assertVisible:
+    id: "home-screen"

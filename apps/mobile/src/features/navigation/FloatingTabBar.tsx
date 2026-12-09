@@ -16,7 +16,6 @@ interface TabDef {
 
 const TABS: TabDef[] = [
   { key: 'home', label: 'Início', icon: 'home', href: '/', match: (p) => p === '/' || p === '/index' },
-  { key: 'analysis', label: 'Análise', icon: 'chart', href: '/analysis', match: (p) => p.startsWith('/analysis') },
   { key: 'cards', label: 'Cartões', icon: 'card', href: '/cards', match: (p) => p.startsWith('/cards') },
   { key: 'accounts', label: 'Contas', icon: 'wallet', href: '/accounts', match: (p) => p.startsWith('/accounts') },
   // perfil: a inicial da pessoa no lugar do ícone (ativa também nas páginas internas do perfil)
@@ -24,11 +23,11 @@ const TABS: TabDef[] = [
 ];
 
 /** abas à esquerda do + (o resto fica à direita) */
-const LEFT = 3;
+const LEFT = 2;
 
 /**
- * Tab bar flutuante (pílula 66px, 20px das laterais, 32px do fundo) com 5 abas
- * (Início, Análise, Cartões | + | Contas, Perfil) e botão + (54px) sempre no centro: cada lado ocupa
+ * Tab bar flutuante (pílula 66px, 20px das laterais, 32px do fundo) com 4 abas
+ * (Início, Cartões | + | Contas, Perfil) e botão + (54px) sempre no centro: cada lado ocupa
  * metade da barra. Em páginas internas nenhuma aba fica ativa; nas do perfil, o Perfil fica.
  */
 export function FloatingTabBar() {

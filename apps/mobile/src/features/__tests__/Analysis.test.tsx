@@ -10,7 +10,7 @@ import { renderWithTheme } from '@/test/render';
 jest.mock('@/services/telemetry', () => ({ track: jest.fn() }));
 const mockRouter = { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn() };
 let mockParams: Record<string, string> = {};
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, usePathname: () => '/analysis', useLocalSearchParams: () => mockParams }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, usePathname: () => '/report', useLocalSearchParams: () => mockParams }));
 
 const mocked = api as jest.Mocked<typeof api>;
 const ANALYSIS: api.FinanceAnalysis = {
@@ -43,18 +43,19 @@ beforeEach(async () => {
 afterAll(() => setClock(null));
 
 async function renderTab() {
-  await renderWithTheme(<ReportScreen mode="tab" />);
+  await renderWithTheme(<ReportScreen />);
   await flush();
 }
 
-describe('aba Análise', () => {
-  it('título "Análise", card da IA no topo e os números abaixo; sem gerar sozinha', async () => {
+describe('Análise', () => {
+  it('título "Análise" com voltar, card da IA no topo e os números abaixo; sem gerar sozinha', async () => {
     await renderTab();
     expect(screen.getByText('Análise')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('report-back'));
+    expect(mockRouter.back).toHaveBeenCalled();
     expect(screen.getByTestId('analysis-empty')).toBeTruthy();
     expect(screen.getByTestId('analysis-consent')).toHaveTextContent(/Anthropic/);
     expect(screen.getByTestId('report-summary')).toBeTruthy();
-    expect(screen.queryByTestId('report-back')).toBeNull();
     expect(mocked.analyzeFinances).not.toHaveBeenCalled();
   });
 
@@ -100,7 +101,7 @@ describe('aba Análise', () => {
     expect(screen.getByTestId('analysis-generate')).toBeDisabled();
   });
 
-  it('link com ?periodo=semana troca o período da aba', async () => {
+  it('link com ?periodo=semana abre na semana', async () => {
     mockParams = { periodo: 'semana' };
     await renderTab();
     expect(screen.getByTestId('report-period-week')).toBeSelected();

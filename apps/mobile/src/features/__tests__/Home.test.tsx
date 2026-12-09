@@ -41,12 +41,23 @@ beforeEach(() => {
 afterAll(() => setClock(null));
 
 describe('Início simplificado', () => {
+  it('atalhos embaixo do saldo: Análise, Lançamentos, Metas e Previsão', async () => {
+    await renderWithTheme(<HomeScreen />);
+    const routes: Record<string, string> = { analysis: '/report', transactions: '/transactions', goals: '/goals', forecast: '/forecast' };
+    for (const [id, route] of Object.entries(routes)) {
+      await fireEvent.press(screen.getByTestId(`home-shortcut-${id}`));
+      expect(mockPush).toHaveBeenLastCalledWith(route);
+    }
+    expect(screen.getByTestId('home-shortcut-analysis').props.accessibilityLabel).toBe('Análise');
+    expect(screen.getByTestId('home-shortcut-analysis').props.accessibilityHint).toBe('Seus números e a leitura da IA');
+  });
+
   it('destaca quanto ainda dá pra gastar no mês, com o gasto e o limite numa linha', async () => {
     await renderWithTheme(<HomeScreen />);
     expect(screen.getByTestId('home-left')).toHaveTextContent('R$ 1.400,00');
     expect(screen.getByTestId('home-month-spent')).toHaveTextContent('Gastou R$ 600,00 de R$ 2.000,00');
     await fireEvent.press(screen.getByTestId('home-budget-card'));
-    expect(mockNavigate).toHaveBeenCalledWith('/analysis');
+    expect(mockPush).toHaveBeenCalledWith('/report');
   });
 
   it('passou do limite: card de alerta com quanto passou e quantos dias faltam pro mês virar', async () => {

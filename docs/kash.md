@@ -49,7 +49,7 @@ Mesma conta e mesmos dados no app e na web, com sincronização em tempo real.
 
 ## 3. Funcionalidades do app
 
-Navegação: barra de abas flutuante com **Início, Análise, Cartões, botão central "+" (lançar), Contas e Perfil** (com a inicial da pessoa) *(1.4.0)*. O "+" fica sempre no centro (cada lado ocupa metade da barra). **Metas** abre pelo card do Perfil. O Perfil é organizado por assunto: quem sou (toque edita os dados), atalhos grandes para Metas e Conta do casal, Meu dinheiro (limite, categorias, tags, importar, exportar), Avisos, App e segurança, Ajuda e, por último, a Zona de cuidado (zerar e excluir). As páginas internas abrem por cima, com botão de voltar.
+Navegação: barra de abas flutuante com **Início, Cartões, botão central "+" (lançar), Contas e Perfil** (com a inicial da pessoa) *(1.4.0)*. **Metas** abre pelo card do Perfil. O Perfil é organizado por assunto: quem sou (toque edita os dados), atalhos grandes para Metas e Conta do casal, Meu dinheiro (limite, categorias, tags, importar, exportar), Avisos, App e segurança, Ajuda e, por último, a Zona de cuidado (zerar e excluir). As páginas internas abrem por cima, com botão de voltar.
 
 ### 3.1 Conta, acesso e primeiro uso
 
@@ -66,7 +66,8 @@ Navegação: barra de abas flutuante com **Início, Análise, Cartões, botão c
 
 - **Simplificado na 1.4.0** para não abrir com uma parede de números: um destaque e o essencial. O detalhe foi para as telas próprias.
 - **Saudação** e botão de **ocultar valores** (vale no app e na web).
-- **Destaque "Pode gastar até o fim do mês"**: quanto ainda cabe no limite mensal, com a barra e "Gastou R$ X de R$ Y". Passou do limite: o card fica **vermelho**, com alerta, quanto passou ("R$ X acima") e quantos dias faltam pro mês virar; sem limite: o gasto do mês. Toque abre a aba Análise. *(1.4.0)*
+- **Destaque "Pode gastar até o fim do mês"**: quanto ainda cabe no limite mensal, com a barra e "Gastou R$ X de R$ Y". Passou do limite: o card fica **vermelho**, com alerta, quanto passou ("R$ X acima") e quantos dias faltam pro mês virar; sem limite: o gasto do mês. Toque abre a Análise. *(1.4.0)*
+- **Atalhos** embaixo do saldo: Análise, Lançamentos, Metas e Previsão. *(1.4.0)*
 - **Saldo nas contas** numa linha; toque abre Contas › Bancárias. *(1.4.0)*
 - **Próximas contas**: as 2 mais urgentes, juntando faturas e contas fixas por data ("ver todas" abre Contas › Fixas). *(1.4.0)*
 - **Últimos 3 lançamentos** ("ver todos" abre a lista).
@@ -129,7 +130,7 @@ Navegação: barra de abas flutuante com **Início, Análise, Cartões, botão c
 
 ### 3.8 Análise (aba) e relatórios
 
-- **Aba Análise** *(1.4.0)*: substitui a tela Relatório (o caminho `/report` e as notificações `?periodo=` caem nela). Na web, o item **Análise** do menu (`/app/relatorio`) tem o mesmo card da IA, com a análise salva no navegador (`kash-web-analysis.<userId>`) e o aceite em `kash-web-ai-consent`.
+- **Análise** *(1.4.0)*: a tela Relatório (`/report`, também pelas notificações `?periodo=`) virou Análise; abre pelo atalho e pelo card do Início. Na web, o item **Análise** do menu (`/app/relatorio`) tem o mesmo card da IA, com a análise salva no navegador (`kash-web-analysis.<userId>`) e o aceite em `kash-web-ai-consent`.
   - **Análise do mês pela IA** no topo: status (Indo bem / Atenção / Alerta), título, resumo com os números e de 3 a 5 pontos (positivo, atenção, dica). Só gera quando a pessoa toca em "Gerar análise", que vale como o aceite de envio do resumo à Anthropic (o mesmo do assistente). A última fica salva no aparelho (`kash.analysis.<userId>`), com "Atualizar".
   - Servidor: Edge Function `assistant` com `mode: 'analysis'`; o resumo é o mesmo do assistente (`buildAssistantContext`); a resposta vem em JSON (structured outputs, `ANALYSIS_SCHEMA`) e é conferida em `toAnalysis`. Limite de **6 por 24 h** (`ai_calls.purpose = 'analysis'`), separado das perguntas.
   - Abaixo, "Seus números": o relatório descrito a seguir.
